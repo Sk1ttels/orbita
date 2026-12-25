@@ -1,10 +1,10 @@
-import { $, haptic, beep, backButton, goHome } from './common.js';
-import { ITEMS, KINDS, BOX, bank, has, current, buy, wear, openBox, collected } from './shop.js';
+import { $, haptic, beep, backButton, goHome, sync } from './common.js';
+import { ITEMS, KINDS, BOX, bank, has, onSale, current, buy, wear, openBox, collected } from './shop.js';
 import { rewardButton } from './rewards.js';
 import { syncFlair } from './cloud.js';
 
 const RAINBOW = 'linear-gradient(90deg,#ff6f59,#ffc145,#c4f25a,#4fd8d0,#ff5fb0)';
-backButton(true);
+backButton(true); sync(false);
 document.querySelector('.home').onclick = goHome;
 let asking = null, timer;
 
@@ -27,6 +27,7 @@ function tap(i) {
     if (i.kind === 'theme') location.reload(); else draw();
     return;
   }
+  if (i.cost === null) { haptic('error'); return; }
   clearTimeout(timer);
   // перший дотик питає, другий купує
   if (asking !== i.id || bank() < i.cost) {
@@ -49,11 +50,11 @@ function draw() {
   $('list').replaceChildren(...Object.entries(KINDS).flatMap(([kind, name]) => {
     const h = document.createElement('h2'), grid = document.createElement('div');
     h.textContent = name; h.id = kind; grid.className = 'goods';
-    for (const i of ITEMS.filter((x) => x.kind === kind)) {
+    for (const i of ITEMS.filter((x) => x.kind === kind && (x.cost === 0 || x.cost === null || onSale(x) || has(x.id)))) {
       const b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('small'), mine = has(i.id), on = mine && (kind === 'legend' || current(kind).id === i.id);
-      t.textContent = i.name;
-      s.textContent = on ? 'обрано' : mine ? 'обрати' : asking === i.id ? (bank() < i.cost ? `ще ${i.cost - bank()} ✦` : 'Купити?') : `${i.cost} ✦`;
-      b.className = (on ? 'on' : '') + (asking === i.id ? ' ask1' : '') + (!mine && bank() < i.cost ? ' poor' : '');
+      t.textContent = i.event ? `❄️ ${i.name}` : i.name;
+      s.textContent = on ? 'обрано' : mine ? 'обрати' : asking === i.id ? (bank() < i.cost ? `ще ${i.cost - bank()} ✦` : 'Купити?') : i.cost === null ? 'за турнір' : `${i.cost} ✦`;
+      b.className = (on ? 'on' : '') + (asking === i.id ? ' ask1' : '') + (!mine && (i.cost === null || bank() < i.cost) ? ' poor' : '');
       b.append(preview(i), t, s);
       b.onclick = () => tap(i);
       grid.append(b);

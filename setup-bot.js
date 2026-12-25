@@ -18,5 +18,6 @@ async function call(method, body = {}) {
 const page = await fetch(url, { signal: AbortSignal.timeout(20000) });
 if (!page.ok || !(await page.text()).includes('Орбіта')) throw new Error(`Гра ще не відкривається за адресою ${url}`);
 await call('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Грати', web_app: { url } } });
-await call('setMyDescription', { description: '🎮 27 міні-ігор і музичний квіз Melodix: Вгадай пісню, Орбіта, Блоки, 2048, Сапер та інші.\n\nНатисни «Грати» внизу зліва.' });
+await call('setMyDescription', { description: '🎮 29 міні-ігор і музичний квіз Melodix: Дурень, Покер, Вгадай пісню, Орбіта, Блоки, 2048, Сапер та інші.\n\nНатисни «Грати» внизу зліва.' });
+await call('setMyDescription', { language_code: 'en', description: '🎮 29 mini games: Durak, Poker, Orbit, Blocks, 2048, Minesweeper, Guess the song and more.\n\nTap “Грати” at the bottom left to play.' });
 console.log('Готово:', JSON.stringify(await call('getChatMenuButton')));

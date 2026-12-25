@@ -1,8 +1,9 @@
 // Оболонка game.html?g=…: шапка, рахунок, результат. Сама гра в games/<id>.js
-import { $, store, haptic, beep, isMuted, toggleMute, backButton, goHome, shareText } from './common.js';
+import { $, store, haptic, beep, isMuted, toggleMute, backButton, goHome, shareText, sync } from './common.js';
 import { GAMES } from './catalog.js';
 import { config as loadConfig, hasCloud, submit, fillTop } from './cloud.js';
 import { bank, earn, spend } from './shop.js';
+import { dailyGame, report } from './daily.js';
 import { rewardButton } from './rewards.js';
 
 const IDS = GAMES.filter((g) => !['orbit', 'melodix'].includes(g.id)).map((g) => g.id);
@@ -59,7 +60,7 @@ function run(game) {
   adLife.hide();
   $('root').replaceChildren();
   $('score').textContent = '';
-  let done = false, revived = false, given = 0;
+  let done = false, revived = false, given = 0, scored = null;
   stop = game.start({
     root: $('root'), haptic, beep, store,
     swipe: (fn, repeat) => onSwipe($('stage'), fn, repeat),
@@ -76,7 +77,7 @@ function run(game) {
     },
     // revive: { fn, label, cost } продовжує ту саму партію, один раз
     // score: null означає програш без результату (сапер)
-    finish({ title, score, stars = 0, again = 'Ще раз', link, revive }) {
+    finish({ title, score, stars = 0, again = 'Ще раз', link, revive, win = false }) {
       if (done) return;
       done = true;
       const key = 'best.' + id, old = store.get(key, null);
@@ -84,10 +85,13 @@ function run(game) {
       if (record) store.set(key, score);
       if (score) submit(id, score);
       const best = record ? score : old;
+      if (id === dailyGame()) stars *= 2; // гра дня
       // після другого життя доплачуємо лише різницю
       const fresh = Math.max(0, stars - given);
       given += fresh;
       if (fresh) earn(fresh);
+      report({ id, first: scored === null, gain: Math.max(0, (score ?? 0) - (scored ?? 0)), stars: fresh, record: record && old !== null, win });
+      scored = score ?? 0;
       drawBank();
       last = best;
       timer = setTimeout(() => {
@@ -97,7 +101,7 @@ function run(game) {
         $('final').hidden = score === null;
         $('final').className = $('final').textContent.length > 6 ? 'long' : '';
         $('best').textContent = record ? 'Новий рекорд!' : best === null ? '' : `Твій рекорд: ${game.show(best)}`;
-        $('earned').textContent = fresh ? `+${fresh} ✦ у скарбничку` : '';
+        $('earned').textContent = fresh ? `+${fresh} ✦ у скарбничку${id === dailyGame() ? ' (×2)' : ''}` : '';
         earned = fresh;
         if (fresh) double.show();
         offerLife();
@@ -123,6 +127,10 @@ function run(game) {
 if (!IDS.includes(id)) goHome();
 else {
   backButton(true);
+  sync(false);
+  const heart = () => { const on = store.get('fav', []).includes(id); $('fav').textContent = on ? '♥' : '♡'; $('fav').setAttribute('aria-pressed', on); };
+  heart();
+  $('fav').onclick = () => { const f = store.get('fav', []); store.set('fav', f.includes(id) ? f.filter((x) => x !== id) : [...f, id]); heart(); haptic('light'); };
   drawBank();
   drawMute();
   $('mute').onclick = () => { toggleMute(); drawMute(); };

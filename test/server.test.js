@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { handle, RULES } from '../supabase/functions/tg/handler.js';
+import { handle, RULES, WEEKLY, weekNo } from '../supabase/functions/tg/handler.js';
+import * as D from '../public/daily.js';
 import { GAMES } from '../public/catalog.js';
 import { startTarget } from '../public/logic.js';
 
@@ -36,6 +37,27 @@ test('статус: зайве відкидається', async () => {
   await r.post('flair', { initData, flair: 'badge4|<b>|legend|badge9' });
   assert.deepEqual(r.calls, [['tg_flair', { p_user: 7, p_flair: 'badge4|legend' }]]);
   assert.equal((await r.post('flair', { initData: 'x', flair: 'legend' })).status, 401);
+});
+test('турнір і подарунки', async () => {
+  assert.deepEqual(WEEKLY, D.WEEKLY); assert.equal(weekNo(), D.weekNo());
+  assert.equal(weekNo(Date.parse('2026-12-27T23:59:59Z')) + 1, weekNo(Date.parse('2026-12-28T00:00:00Z'))); // межа: понеділок
+  for (const g of WEEKLY) assert.equal(RULES[g][1], 0, g);
+  const r = rig({ rpc: () => [] }), initData = sign({ id: 7, first_name: 'Оля' }), cup = D.weeklyGame(), other = WEEKLY.find((g) => g !== cup && RULES[g][2] <= 100);
+  await r.post('score', { initData, game: cup, score: 200 > RULES[cup][3] ? 50 : 200 });
+  await r.post('score', { initData, game: other, score: 100 });
+  assert.deepEqual(r.calls.map((c) => c[0]), ['tg_week_submit', 'tg_submit', 'tg_submit']);
+  assert.equal((await (await r.post('week', { initData })).json()).game, cup);
+  await r.post('gifts', { initData, ack: [1, 'x', 2.5, 3] });
+  assert.deepEqual(r.calls.at(-1)[1].p_ack, [1, 3]);
+  assert.equal((await r.post('gifts', { initData: 'x' })).status, 401);
+});
+test('запрошення: повідомляє обох лише про нового гравця', async () => {
+  const h = { 'x-telegram-bot-api-secret-token': 'hhh' }, msg = (text) => ({ message: { text, chat: { id: 7, type: 'private' }, from: { id: 7 } } });
+  const a = rig({ rpc: () => true }); await a.post('hook', msg('/start i_5'), h);
+  assert.deepEqual(a.calls[0], ['tg_invite', { p_user: 7, p_from: 5 }]);
+  assert.deepEqual(a.sent.map((s) => s[1].chat_id), [5, 7, 7]);
+  const b = rig({ rpc: () => false }); await b.post('hook', msg('/start i_abc'), h);
+  assert.equal(b.calls[0][1].p_from, 0); assert.equal(b.sent.length, 1);
 });
 test('бот: старт, нагадування, чужий вебхук', async () => {
   const r = rig({ rpc: (n) => (n === 'tg_champions' ? [{ game: 'reaction', name: 'Оля', score: 200 }] : null) }), h = { 'x-telegram-bot-api-secret-token': 'hhh' };

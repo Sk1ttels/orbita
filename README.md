@@ -37,3 +37,12 @@
 
 Товари й ціни в `public/shop.js`, кольори тем у `public/theme.js`. Іскри ✦ зберігаються під старим ключем `orbit.stars`
 (його ж використовує Melodix). Нові значки чи титули додай і в `FLAIR` у `supabase/functions/tg/handler.js`.
+
+## Щоденне, карти й гра вдвох
+
+- `public/daily.js`: серія днів, завдання, гра дня, досягнення, турнір. Список `WEEKLY` має збігатися з тим, що в `handler.js`.
+- `public/sync.js`: прогрес у хмарі Telegram (CloudStorage), сервер не потрібен.
+- `public/cards.js`: правила й боти «Дурня» та покеру. `public/room.js`: кімнати на двох через Supabase Realtime.
+- `public/lang.js`: англійський словник. Новий український напис додай і туди.
+- Зимові товари продаються до 7 січня: `WINTER_END` у `public/shop.js`.
+- Запрошення (+50 ✦ обом) і турнір працюють лише після `npm run server`.

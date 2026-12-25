@@ -18,7 +18,7 @@ export default {
         score(`Серія ${streak}`); haptic(win ? 'success' : 'error');
         if (win) beep(523, 0.5, 'sine', 1047);
         note.textContent = '';
-        return finish({ title: win ? 'Перемога!' : l ? 'Бот переміг' : 'Нічия', score: win ? streak : null, stars: win ? 4 : 0 });
+        return finish({ title: win ? 'Перемога!' : l ? 'Бот переміг' : 'Нічия', score: win ? streak : null, stars: win ? 4 : 0, win: Boolean(win) });
       }
       mine = who === 2; note.textContent = mine ? 'Твій хід: жовті' : 'Бот думає…';
       if (!mine) c.later(() => put(best4(b, Math.min(5, 2 + streak)), 2), 450);

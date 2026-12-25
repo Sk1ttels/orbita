@@ -1,3 +1,4 @@
+import { tr } from './lang.js';
 // Спільні інструменти ігор: полотно 400×H з фіксованим кроком, таймери, елементи.
 export const W = 400;
 const T = globalThis.THEME ?? { ink: '#17152e', well: '#262145', cream: '#fff1d6', sun: '#ffc145', hue: 246 };
@@ -50,7 +51,7 @@ export function stage(root) {
   s.axis = () => (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0);
   s.disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
   s.box = (x, y, w, h, c, r = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); };
-  s.text = (t, x, y, size = 20, c = CREAM) => { ctx.fillStyle = c; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${size}px ui-rounded, Roboto, system-ui, sans-serif`; ctx.fillText(t, x, y); };
+  s.text = (t, x, y, size = 20, c = CREAM) => { ctx.fillStyle = c; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${size}px ui-rounded, Roboto, system-ui, sans-serif`; ctx.fillText(tr(String(t)), x, y); };
   s.run = (game) => {
     g = game;
     const frame = (now) => {

@@ -1,11 +1,11 @@
 // Спільне для всіх ігор: збереження, звук, вібрація, кнопка «назад» у Telegram.
+import { store } from './store.js';
+import { startSync } from './sync.js';
+import { tr } from './lang.js';
+export { store };
 export const $ = (id) => document.getElementById(id);
 export const tg = window.Telegram?.WebApp;
 export const inTg = Boolean(tg?.initData);
-export const store = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem('orbit.' + k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('orbit.' + k, JSON.stringify(v)); } catch {} },
-};
 if (tg) {
   tg.ready();
   tg.expand();
@@ -45,6 +45,13 @@ export function beep(freq, dur = 0.12, type = 'sine', to = freq, vol = 0.12) {
 // startapp відкриває одразу потрібну гру, але працює лише з увімкненим Main Mini App (config.main)
 export function shareText({ bot, main } = {}, text, game) {
   const url = bot ? `https://t.me/${bot}${main && game ? `?startapp=g_${game}` : ''}` : new URL('./', location.href).href;
+  shareUrl(url, text);
+}
+export function shareUrl(url, text) {
+  text = tr(text);
   const link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
   if (inTg) tg.openTelegramLink(link); else window.open(link, '_blank', 'noopener');
 }
+
+// home: true на головній
+export const sync = (home) => (inTg && tg.isVersionAtLeast('6.9') ? startSync(tg.CloudStorage, home).catch(() => false) : Promise.resolve(false));

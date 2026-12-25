@@ -1,15 +1,18 @@
 import { Game, W } from './engine.js';
 
-import { $, tg, inTg, store, haptic, beep, isMuted, toggleMute, backButton, goHome, shareText } from './common.js';
+import { $, tg, inTg, store, haptic, beep, isMuted, toggleMute, backButton, goHome, shareText, sync } from './common.js';
+import { tr } from './lang.js';
 import * as cloud from './cloud.js';
 import * as shop from './shop.js';
+import { report } from './daily.js';
 
 backButton(true);
+sync(false);
 const canvas = $('c'), ctx = canvas.getContext('2d');
 
 let stars = store.get('stars', 0), best = store.get('best', 0);
 const ship = shop.current('ship').look, emoji = ship !== 'rainbow' && ship[0] !== '#';
-let revived = false;
+let revived = false, starAt = 0, scoreAt = 0;
 let config = {};
 
 const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
@@ -19,7 +22,7 @@ let game, playing = false, trail = [], bits = [], pops = [], shake = 0, note = 0
 
 function onEvent(type, e) {
   if (type === 'launch') { beep(220, 0.1, 'triangle', 440, 0.08); haptic('light'); }
-  if (type === 'star') { stars++; store.set('stars', stars); beep(988, 0.18, 'square', 1319, 0.04); burst(e.x, e.y, '#ffc145', 10); hud(); }
+  if (type === 'star') { stars++; game.stars++; store.set('stars', stars); beep(988, 0.18, 'square', 1319, 0.04); burst(e.x, e.y, '#ffc145', 10); hud(); }
   if (type === 'capture') {
     note = e.combo > 1 ? Math.min(note + 1, SCALE.length - 1) : 0;
     beep(SCALE[note], 0.3, 'sine');
@@ -37,7 +40,7 @@ function onEvent(type, e) {
     finish(e.reason);
   }
 }
-function newGame() { game = new Game({ onEvent }); trail = []; bits = []; pops = []; note = 0; }
+function newGame() { game = new Game({ onEvent }); game.stars = 0; trail = []; bits = []; pops = []; note = 0; }
 function hud() {
   $('score').textContent = game.score;
   $('combo').textContent = game.combo > 1 ? `комбо ×${game.combo}` : '';
@@ -51,6 +54,8 @@ function show(id) {
 }
 function finish(reason) {
   const score = game.score, record = score > best;
+  report({ id: 'orbit', first: !revived, gain: score - scoreAt, stars: game.stars - starAt, record: record && best > 0 });
+  scoreAt = score; starAt = game.stars;
   if (record) { best = score; store.set('best', best); }
   submit(score);
   setTimeout(() => {
@@ -107,7 +112,7 @@ function openTop() {
 }
 const share = () => shareText(config, `Мій рекорд в «Орбіті»: ${best}. Поб’єш?`, 'orbit');
 const acts = {
-  play() { revived = false; newGame(); playing = true; hud(); show(null); },
+  play() { revived = false; scoreAt = starAt = 0; newGame(); playing = true; hud(); show(null); },
   home: goHome, skins() { location.href = 'shop.html#ship'; },
   revive() {
     if (revived || !shop.spend(15)) return;
@@ -236,7 +241,7 @@ function frame(now) {
   for (const q of pops) {
     ctx.globalAlpha = 1 - q.t / 0.9;
     ctx.fillStyle = '#ffc145';
-    ctx.fillText(q.s, q.x, q.y - q.t * 34);
+    ctx.fillText(tr(q.s), q.x, q.y - q.t * 34);
   }
   ctx.globalAlpha = 1;
   requestAnimationFrame(frame);

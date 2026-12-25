@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="27 міні-ігор і Melodix: Орбіта, 2048, Сапер, Блоки та інші">
+<meta name="description" content="29 міні-ігор і Melodix: Орбіта, 2048, Сапер, Блоки та інші">
 <title>Ігротека</title>
 <script src="theme.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
@@ -14,11 +14,21 @@
 <body>
 <div class="hub">
 <header><div><h1>Ігротека</h1><p id="flair"></p></div><span class="coins"><i>✦</i> <span id="stars">0</span></span></header>
-<button id="lucky" class="main">Випадкова гра</button>
-<a id="shop" href="shop.html"><span>Крамниця</span><small></small></a>
+<p id="news" role="status"></p>
+<section id="day">
+<div class="top"><div><b id="streak"></b><small id="dots"></small></div><button id="claim" class="main"></button></div>
+<div id="quests"></div>
+</section>
+<a id="daily"><span><small>Гра дня: іскри ×2</small><b></b></span><i>▶</i></a>
+<button id="cup" hidden><span><small></small><b></b></span><i>🏆</i></button>
+<div class="pair"><button id="resume" class="main" hidden></button><button id="lucky" class="main">Випадкова гра</button></div>
+<div class="links"><a href="shop.html" id="shop"><b>🛍 Крамниця</b><small></small></a><a href="awards.html" id="awards"><b>🏅 Досягнення</b><small></small></a><a href="duo.html"><b>👥 Гра з другом</b><small>з двох телефонів</small></a><button id="invite"><b>🎁 Запроси друга</b><small></small></button></div>
 <button id="reward" hidden></button>
 <button id="partner" hidden></button>
 <main id="list"></main>
+<footer><button id="lang"></button></footer>
 </div>
+<section id="tops" class="screen" hidden><h2>Турнір тижня</h2><p id="cupinfo"></p><div id="tlist"></div><div class="actions"><button id="cupplay" class="main">Грати</button><button id="tback">Назад</button></div></section>
+<div id="snow" aria-hidden="true" hidden></div>
 </body>
 </html>

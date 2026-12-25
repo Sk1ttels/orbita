@@ -7,13 +7,17 @@ export const RULES = {
   song: ['Вгадай пісню', 0, 1, 60], orbit: ['Орбіта', 0, 1, 20000], stack: ['Вежа', 0, 1, 2000], snake: ['Змійка', 0, 1, 222],
   flappy: ['Пташка', 0, 1, 5000], runner: ['Стрибунець', 0, 1, 5000], jump: ['Вгору!', 0, 1, 100000], breakout: ['Цеглинки', 0, 1, 20000],
   catch: ['Кошик', 0, 1, 5000], dodge: ['Метеорити', 0, 1, 3600, ' с'], knife: ['Ножі', 0, 1, 5000], whack: ['Хом’яки', 0, 1, 120],
+  durak: ['Дурень', 0, 1, 1000], poker: ['Покер', 0, 1, 1000],
   2048: ['2048', 0, 4, 3900000], blocks: ['Блоки', 0, 100, 5000000], mines: ['Сапер', 1, 1, 36000, ' с'], match3: ['Три в ряд', 0, 30, 100000],
   fifteen: ['П’ятнашки', 1, 1, 20000, ' ходів'], lights: ['Світло', 0, 1, 1000, ' рівень'], word: ['Слово', 1, 1, 6, ' з 6'],
   pairs: ['Пари', 1, 8, 1000, ' ходів'], simon: ['Мелодія', 0, 1, 300], reaction: ['Реакція', 1, 90, 5000, ' мс'],
   colors: ['Кольори', 0, 1, 200], math: ['Рахуй', 0, 1, 200], pong: ['Понг', 0, 1, 1000], ttt: ['Хрестики', 0, 1, 1000], four: ['Чотири в ряд', 0, 1, 1000],
 };
+// турнір тижня: той самий список, що й у public/daily.js
+export const WEEKLY = ['snake', 'stack', 'flappy', 'song', 'blocks', 'jump', 'match3', 'dodge', 'whack', '2048', 'breakout', 'runner', 'math', 'catch', 'knife', 'colors'];
+export const weekNo = (ms = Date.now()) => Math.floor((ms / 864e5 + 3) / 7);
 // значок, титул і золоте ім’я з Крамниці; невідоме відкидаємо
-export const FLAIR = /^(badge[1-4]|title[1-3]|legend)$/;
+export const FLAIR = /^(badge[1-5]|title[1-3]|legend)$/;
 const cleanFlair = (v) => [...new Set(String(v).slice(0, 100).split('|'))].filter((i) => FLAIR.test(i)).slice(0, 3).join('|');
 const enc = new TextEncoder();
 async function hmac(key, text) {
@@ -55,7 +59,15 @@ async function bot(update, { rpc, tg }) {
   // у групах мовчимо: кнопки web_app працюють лише в особистому чаті
   if (!m?.text || m.chat.type !== 'private') return;
   const cmd = m.text.split(/[\s@]/)[0], say = (text, extra = {}) => tg('sendMessage', { chat_id: m.chat.id, text, ...extra });
-  if (cmd === '/start' || cmd === '/play') return say('🎮 Ігротека: 27 міні-ігор і музичний квіз Melodix.\n\nЗбирай іскри ✦, бий рекорди й кидай виклик друзям.', { reply_markup: { inline_keyboard: [...play, bell(false)] } });
+  if (cmd === '/start') { // «/start i_123»: прийшов за запрошенням
+    const from = Number(m.text.match(/^\/start i_(\d{1,15})$/)?.[1] ?? 0);
+    const fresh = await rpc('tg_invite', { p_user: m.from.id, p_from: from }).catch((e) => { console.error(e.message); return false; });
+    if (fresh === true) {
+      await tg('sendMessage', { chat_id: from, text: '🎁 За твоїм запрошенням прийшов друг! Відкрий Ігротеку: там +50 ✦.' }).catch(() => {});
+      await say('🎁 Подарунок від друга: +50 ✦. Забереш, коли відкриєш Ігротеку.');
+    }
+  }
+  if (cmd === '/start' || cmd === '/play') return say(m.from.language_code && !/^(uk|ru|be)/.test(m.from.language_code) ? '🎮 29 mini games and the Melodix music quiz.\n\nCollect sparks ✦, beat records and challenge your friends.' : '🎮 Ігротека: 29 міні-ігор і музичний квіз Melodix.\n\nЗбирай іскри ✦, бий рекорди й кидай виклик друзям.', { reply_markup: { inline_keyboard: [...play, bell(false)] } });
   if (cmd === '/top') {
     const list = (await rpc('tg_champions', { p_lower: Object.keys(RULES).filter((k) => RULES[k][1]) })).filter((r) => RULES[r.game]);
     return say(list.length ? '🏆 Чемпіони\n\n' + list.map((r) => `${RULES[r.game][0]}: ${r.name}, ${r.score}${RULES[r.game][4] ?? ''}`).join('\n') : 'Рекордів ще немає. Стань першим!');
@@ -100,11 +112,18 @@ export async function handle(req, { env, rpc, tg, pause = (ms) => new Promise((r
   if (!user) return json({ error: 'auth' }, 401);
   const wear = () => rpc('tg_flair', { p_user: user.id, p_flair: cleanFlair(body.flair) });
   if (path === 'flair') { await wear(); return json({ ok: true }); }
+  const week = weekNo(), cup = WEEKLY[week % WEEKLY.length];
+  if (path === 'week') return json({ game: cup, list: await rpc('tg_week_top', { p_week: week, p_user: user.id }) });
+  if (path === 'gifts') {
+    const ack = Array.isArray(body.ack) ? body.ack.filter(Number.isSafeInteger).slice(0, 50) : [];
+    return json(await rpc('tg_gifts_sync', { p_user: user.id, p_ack: ack, p_week: week }));
+  }
   if (!rule) return json({ error: 'game' }, 400);
   if (path === 'score') {
     if (!Number.isInteger(body.score) || body.score < rule[2] || body.score > rule[3]) return json({ error: 'score' }, 400);
     if (typeof body.flair === 'string') await wear();
     const name = [user.first_name, user.last_name].filter(Boolean).join(' ').slice(0, 40) || 'Гравець';
+    if (body.game === cup) await rpc('tg_week_submit', { p_week: week, p_user: user.id, p_name: name, p_score: body.score });
     return json({ best: await rpc('tg_submit', { p_user: user.id, p_name: name, p_game: String(body.game), p_score: body.score, p_lower: Boolean(rule[1]) }) });
   }
   if (path === 'top') return json(await rpc('tg_top', { p_game: String(body.game), p_user: user.id, p_lower: Boolean(rule[1]) }));

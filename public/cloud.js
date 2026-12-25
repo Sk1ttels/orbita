@@ -1,6 +1,6 @@
 // Спільні рекорди (функція tg у Supabase). Без config.api усе тихо вимкнено.
-import { tg, inTg } from './common.js';
-import { flair, readFlair } from './shop.js';
+import { tg, inTg, store } from './common.js';
+import { earn, give, flair, readFlair } from './shop.js';
 export const config = fetch('config.json').then((r) => r.json()).catch(() => ({}));
 let pending = Promise.resolve();
 async function post(path, body) {
@@ -13,11 +13,20 @@ async function post(path, body) {
 export const hasCloud = async () => inTg && Boolean((await config).api);
 export function submit(game, score) { if (score > 0) pending = post('score', { game, score, flair: flair() }).catch(() => {}); }
 export const syncFlair = () => post('flair', { flair: flair() }).catch(() => {});
+export const weekTop = () => post('week', {});
+// подарунки за запрошення й турнір; підтверджуємо окремо, щоб обрив зв’язку їх не з’їв
+export async function takeGifts() {
+  const seen = store.get('gifts', []), list = await post('gifts', { ack: seen }), fresh = list.filter((g) => !seen.includes(g.id));
+  for (const g of fresh) { earn(g.amount); if (g.kind.startsWith('cup')) give('badge5'); }
+  store.set('gifts', list.map((g) => g.id));
+  if (fresh.length) post('gifts', { ack: list.map((g) => g.id) }).catch(() => {});
+  return fresh;
+}
 export async function fillTop(body, game, show = String) {
   body.textContent = 'Завантажую…';
   try {
     await pending;
-    const list = await post('top', { game });
+    const list = game === 'week' ? (await weekTop()).list : await post('top', { game });
     body.textContent = list.length ? '' : 'Поки порожньо. Стань першим!';
     for (const u of list) {
       const row = document.createElement('div'), n = document.createElement('b'), name = document.createElement('span'), s = document.createElement('b');

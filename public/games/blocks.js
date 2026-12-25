@@ -1,5 +1,6 @@
 import { Blocks, SHAPES } from '../logic2.js';
 import { el, COLORS, INK, WELL } from '../kit.js';
+import { tr } from '../lang.js';
 const ICON = { left: 'M19 6l-9 10 9 10', turn: 'M25 16a9 9 0 11-4-7.5M22 3v6h-6', right: 'M13 6l9 10-9 10', drop: 'M16 4v17M8 14l8 8 8-8M7 28h18' };
 export default {
   title: 'Блоки', hint: 'Збирай повні рядки. Кілька за раз дають більше очок.', show: String,
@@ -45,7 +46,7 @@ export default {
       g.grid.forEach((r, y) => r.forEach((v, x) => v && cell(x, y, COLORS[v - 1])));
       if (!done) { for (const [x, y] of g.cells(g.ghost())) cell(x, y, '#ffffff33'); for (const [x, y] of g.cells()) cell(x, y, COLORS[g.p.k]); }
       ctx.fillStyle = '#fff1d6'; ctx.font = '700 13px Roboto, system-ui, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('Далі', u * 12, u); ctx.fillText('Рівень', u * 12, u * 7); ctx.font = '800 22px Roboto, system-ui, sans-serif'; ctx.fillText(g.level, u * 12, u * 8.3);
+      ctx.fillText(tr('Далі'), u * 12, u); ctx.fillText(tr('Рівень'), u * 12, u * 7); ctx.font = '800 22px Roboto, system-ui, sans-serif'; ctx.fillText(g.level, u * 12, u * 8.3);
       const m = g.cells({ m: SHAPES[g.next], x: 0, y: 0 });
       for (const [x, y] of m) { ctx.fillStyle = COLORS[g.next]; ctx.beginPath(); ctx.roundRect(u * 10.5 + x * u * 0.75, u * 1.8 + y * u * 0.75, u * 0.68, u * 0.68, 3); ctx.fill(); }
     }

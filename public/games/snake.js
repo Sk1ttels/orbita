@@ -1,5 +1,6 @@
 import { Snake } from '../logic.js';
 import { WELL } from '../kit.js';
+import { tr } from '../lang.js';
 import { current } from '../shop.js';
 export default {
   title: 'Змійка', hint: 'Свайпай, щоб повертати. Не врізайся.', show: String,
@@ -60,7 +61,7 @@ export default {
       for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(head[0] + dx * u * 0.12 - dy * s * u * 0.17, head[1] + dy * u * 0.12 + dx * s * u * 0.17, u * 0.08, 0, 7); ctx.fill(); }
       if (!begun) {
         ctx.fillStyle = '#fff1d6'; ctx.textAlign = 'center'; ctx.font = '700 18px Roboto, system-ui, sans-serif';
-        ctx.fillText('Свайпни, щоб почати', size / 2, size * 0.3);
+        ctx.fillText(tr('Свайпни, щоб почати'), size / 2, size * 0.3);
       }
     }
     raf = requestAnimationFrame(frame);

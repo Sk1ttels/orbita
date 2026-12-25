@@ -10,6 +10,10 @@ export const SECTIONS = [
     ['melodix', 'Melodix', dot(60, 40, 34, K) + dot(60, 40, 23, '#37325f') + dot(60, 40, 12, R) + dot(60, 40, 3, C) + line('M100 8v30M100 8l12 5', 5) + dot(94, 40, 7, K)],
     ['song', 'Вгадай пісню', line('M44 60V16l40-8v44', 7) + dot(35, 61, 11, K) + dot(75, 53, 11, K)],
   ]],
+  ['Карти', [
+    ['durak', 'Дурень', `<rect x="24" y="8" width="42" height="60" rx="7" fill="${C}" transform="rotate(-12 45 38)"/><rect x="54" y="10" width="42" height="60" rx="7" fill="${K}" transform="rotate(10 75 40)"/>` + txt('6', 43, 48, 28, '#d3323c') + txt('Т', 76, 51, 28, C)],
+    ['poker', 'Покер', dot(38, 48, 25, K) + `<circle cx="38" cy="48" r="17" fill="none" stroke="${C}" stroke-width="5" stroke-dasharray="9 8.8"/>` + `<rect x="66" y="8" width="42" height="60" rx="7" fill="${C}"/><path d="M87 26c-20 14-11 26-3 20l-3 8h12l-3-8c8 6 17-6-3-20z" fill="${K}"/>`],
+  ]],
   ['Спритність', [
     ['orbit', 'Орбіта', `<circle cx="60" cy="40" r="33" fill="none" stroke="${K}" stroke-width="3"/>` + dot(60, 40, 18, R) + dot(84, 17, 8, C)],
     ['stack', 'Вежа', sq(30, 62, K, 60, 16, 0) + sq(34, 44, C, 52, 16, 0) + sq(38, 26, S, 46, 16, 0) + sq(56, 4, K, 44, 16, 0)],
