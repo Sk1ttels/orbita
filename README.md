@@ -1,4 +1,7 @@
-# Орбіта: гра для Telegram
+# Ігротека: міні-ігри для Telegram
+
+`public/index.html` — список ігор, `orbit.html` — Орбіта, `game.html?g=<id>` — решта.
+Щоб додати гру: `public/games/<id>.js`, її id у `shell.js` і плитка в `index.html`.
 
 Подивитися в браузері: `npm start`, далі http://localhost:3000
 

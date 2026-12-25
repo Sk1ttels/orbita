@@ -1,0 +1,49 @@
+// Спільне для всіх ігор: збереження, зірки, звук, вібрація, кнопка «назад» у Telegram.
+export const $ = (id) => document.getElementById(id);
+export const tg = window.Telegram?.WebApp;
+export const inTg = Boolean(tg?.initData);
+export const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('orbit.' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('orbit.' + k, JSON.stringify(v)); } catch {} },
+};
+if (tg) {
+  tg.ready();
+  tg.expand();
+  if (tg.isVersionAtLeast('6.1')) { tg.setHeaderColor('#17152e'); tg.setBackgroundColor('#17152e'); }
+  if (tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes();
+}
+export const goHome = () => { location.href = './'; };
+export function backButton(on) {
+  if (!inTg || !tg.isVersionAtLeast('6.1')) return;
+  if (on) { tg.BackButton.onClick(goHome); tg.BackButton.show(); } else tg.BackButton.hide();
+}
+export function haptic(kind) {
+  if (!inTg || !tg.isVersionAtLeast('6.1')) return;
+  if (kind === 'error' || kind === 'success') tg.HapticFeedback.notificationOccurred(kind);
+  else tg.HapticFeedback.impactOccurred(kind);
+}
+let muted = store.get('muted', false);
+export const isMuted = () => muted;
+export function toggleMute() { muted = !muted; store.set('muted', muted); }
+let ac;
+export function beep(freq, dur = 0.12, type = 'sine', to = freq, vol = 0.12) {
+  if (muted) return;
+  try {
+    ac ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(ac.destination);
+    o.start(t);
+    o.stop(t + dur);
+  } catch {}
+}
+export function shareText(bot, text) {
+  const url = bot ? `https://t.me/${bot}` : new URL('./', location.href).href;
+  const link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+  if (inTg) tg.openTelegramLink(link); else window.open(link, '_blank', 'noopener');
+}

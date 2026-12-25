@@ -1,14 +1,10 @@
 import { Game, W } from './engine.js';
 
-const $ = (id) => document.getElementById(id);
-const tg = window.Telegram?.WebApp;
-const inTg = Boolean(tg?.initData);
+import { $, tg, inTg, store, haptic, beep, isMuted, toggleMute, backButton, goHome, shareText } from './common.js';
+
+backButton(true);
 const canvas = $('c'), ctx = canvas.getContext('2d');
 
-const store = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem('orbit.' + k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('orbit.' + k, JSON.stringify(v)); } catch {} },
-};
 const SKINS = [
   { name: 'Сніжок', c: '#fff1d6', cost: 0 },
   { name: 'Лайм', c: '#c4f25a', cost: 15 },
@@ -18,39 +14,9 @@ const SKINS = [
   { name: 'Веселка', c: null, cost: 300 },
 ];
 let stars = store.get('stars', 0), best = store.get('best', 0);
-let skin = store.get('skin', 0), owned = store.get('owned', [0]), muted = store.get('muted', false);
+let skin = store.get('skin', 0), owned = store.get('owned', [0]);
 let config = {};
 
-if (tg) {
-  tg.ready();
-  tg.expand();
-  if (tg.isVersionAtLeast('6.1')) { tg.setHeaderColor('#17152e'); tg.setBackgroundColor('#17152e'); }
-  if (tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes();
-}
-const haptic = (kind) => {
-  if (!inTg || !tg.isVersionAtLeast('6.1')) return;
-  if (kind === 'error') tg.HapticFeedback.notificationOccurred('error');
-  else tg.HapticFeedback.impactOccurred(kind);
-};
-
-// --- звук ---
-let ac;
-function beep(freq, dur = 0.12, type = 'sine', to = freq, vol = 0.12) {
-  if (muted) return;
-  try {
-    ac ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === 'suspended') ac.resume();
-    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-    o.type = type;
-    o.frequency.setValueAtTime(freq, t);
-    o.frequency.exponentialRampToValueAtTime(to, t + dur);
-    g.gain.setValueAtTime(vol, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g).connect(ac.destination);
-    o.start(t);
-    o.stop(t + dur);
-  } catch {}
-}
 const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
 
 // --- стан ---
@@ -81,7 +47,7 @@ function hud() {
   $('score').textContent = game.score;
   $('combo').textContent = game.combo > 1 ? `комбо ×${game.combo}` : '';
   $('stars').textContent = stars;
-  $('mute').textContent = muted ? 'Без звуку' : 'Звук';
+  $('mute').textContent = isMuted() ? 'Без звуку' : 'Звук';
 }
 function show(id) {
   for (const s of ['menu', 'end', 'panel']) $(s).hidden = s !== id;
@@ -168,22 +134,17 @@ function openSkins() {
   $('pbody').replaceChildren(grid);
   show('panel');
 }
-function share() {
-  const url = config.bot ? `https://t.me/${config.bot}` : location.origin + location.pathname;
-  const text = `Мій рекорд в «Орбіті»: ${best}. Поб’єш?`;
-  const link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-  if (inTg) tg.openTelegramLink(link); else window.open(link, '_blank', 'noopener');
-}
+const share = () => shareText(config.bot, `Мій рекорд в «Орбіті»: ${best}. Поб’єш?`);
 const acts = {
   play() { newGame(); playing = true; hud(); show(null); },
-  skins: openSkins, top: openTop, share,
+  home: goHome, skins: openSkins, top: openTop, share,
   back() { show(back); },
 };
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-act]')?.dataset.act;
   if (a) acts[a]();
 });
-$('mute').onclick = () => { muted = !muted; store.set('muted', muted); hud(); };
+$('mute').onclick = () => { toggleMute(); hud(); };
 canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (playing) game.tap(); });
 addEventListener('keydown', (e) => {
   if (e.code === 'Space' && playing && !e.repeat) { e.preventDefault(); game.tap(); }
