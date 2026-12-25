@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="26 міні-ігор: Орбіта, 2048, Сапер, Блоки та інші">
 <title>Ігротека</title>
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <script type="module" src="hub.js"></script>
@@ -12,14 +13,8 @@
 <body>
 <div class="hub">
 <header><h1>Ігротека</h1><span class="coins"><i>★</i> <span id="stars">0</span></span></header>
-<main class="tiles">
-<a class="tile" style="--c:#b79cff" href="orbit.html"><svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="33" fill="none" stroke="#17152e" stroke-width="3"/><circle cx="60" cy="40" r="18" fill="#ffc145"/><circle cx="54" cy="36" r="4" fill="#e8963a"/><circle cx="84" cy="17" r="8" fill="#fff1d6"/></svg><b>Орбіта</b><small data-best="best"></small></a>
-<a class="tile" style="--c:#ff8a75" href="game.html?g=stack"><svg viewBox="0 0 120 80" aria-hidden="true"><path fill="#17152e" d="M30 62h60v16H30z"/><path fill="#fff1d6" d="M34 44h52v16H34z"/><path fill="#ffc145" d="M38 26h46v16H38z"/><path fill="#17152e" d="M56 4h44v16H56z"/></svg><b>Вежа</b><small data-best="best.stack"></small></a>
-<a class="tile" style="--c:#ffc145" href="game.html?g=2048"><svg viewBox="0 0 120 80" aria-hidden="true"><g fill="#17152e"><rect x="22" y="2" width="36" height="36" rx="8"/><rect x="62" y="42" width="36" height="36" rx="8"/></g><g fill="#fff1d6"><rect x="62" y="2" width="36" height="36" rx="8"/><rect x="22" y="42" width="36" height="36" rx="8"/></g><g font-size="22" font-weight="800" text-anchor="middle" font-family="Roboto,system-ui,sans-serif"><text x="40" y="28" fill="#fff1d6">2</text><text x="80" y="28" fill="#17152e">0</text><text x="40" y="68" fill="#17152e">4</text><text x="80" y="68" fill="#fff1d6">8</text></g></svg><b>2048</b><small data-best="best.2048"></small></a>
-<a class="tile" style="--c:#c4f25a" href="game.html?g=snake"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M18 64h36V40h32V18" fill="none" stroke="#17152e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><circle cx="83" cy="17" r="2.5" fill="#c4f25a"/><circle cx="89" cy="17" r="2.5" fill="#c4f25a"/><circle cx="102" cy="58" r="9" fill="#ff6f59"/></svg><b>Змійка</b><small data-best="best.snake"></small></a>
-<a class="tile" style="--c:#4fd8d0" href="game.html?g=pairs"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="20" y="8" width="44" height="62" rx="9" fill="#17152e" transform="rotate(-8 42 39)"/><rect x="58" y="10" width="44" height="62" rx="9" fill="#fff1d6" transform="rotate(7 80 41)"/><path d="M80 54c-24-15-9-29 0-18 9-11 24 3 0 18z" fill="#ff6f59" transform="rotate(7 80 41)"/></svg><b>Пари</b><small data-best="best.pairs" data-unit=" ходів"></small></a>
-<a class="tile" style="--c:#fff1d6" href="game.html?g=mines"><svg viewBox="0 0 120 80" aria-hidden="true"><g stroke="#17152e" stroke-width="6" stroke-linecap="round"><path d="M60 8v64M28 40h64M38 18l44 44M82 18 38 62"/></g><circle cx="60" cy="40" r="22" fill="#17152e"/><circle cx="52" cy="32" r="5" fill="#fff1d6"/></svg><b>Сапер</b><small data-best="best.mines" data-unit=" с"></small></a>
-</main>
+<button id="lucky" class="main">Випадкова гра</button>
+<main id="list"></main>
 </div>
 </body>
 </html>

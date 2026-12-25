@@ -18,6 +18,6 @@ async function call(method, body = {}) {
 const page = await fetch(url, { signal: AbortSignal.timeout(20000) });
 if (!page.ok || !(await page.text()).includes('Орбіта')) throw new Error(`Гра ще не відкривається за адресою ${url}`);
 await call('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Грати', web_app: { url } } });
-await call('setMyDescription', { description: '🎮 Шість міні-ігор: Орбіта, Вежа, 2048, Змійка, Пари й Сапер.\n\nНатисни «Грати» внизу зліва.' });
+await call('setMyDescription', { description: '🎮 26 міні-ігор: Орбіта, Блоки, 2048, Сапер, Три в ряд, Слово та інші.\n\nНатисни «Грати» внизу зліва.' });
 await call('deleteMyCommands');
 console.log('Готово:', JSON.stringify(await call('getChatMenuButton')));

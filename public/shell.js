@@ -1,7 +1,8 @@
 // Оболонка game.html?g=…: шапка, рахунок, результат. Сама гра в games/<id>.js
 import { $, store, haptic, beep, isMuted, toggleMute, backButton, goHome, shareText } from './common.js';
+import { GAMES } from './catalog.js';
 
-const IDS = ['stack', '2048', 'snake', 'pairs', 'mines'];
+const IDS = GAMES.filter((g) => g.id !== 'orbit').map((g) => g.id);
 const id = new URLSearchParams(location.search).get('g');
 let config = {}, stop, timer, last;
 fetch('config.json').then((r) => r.json()).then((c) => { config = c; }).catch(() => {});
@@ -50,7 +51,7 @@ function run(game) {
     swipe: (fn, repeat) => onSwipe($('stage'), fn, repeat),
     score: (text) => { $('score').textContent = text; },
     // score: null означає програш без результату (сапер)
-    finish({ title, score, stars = 0 }) {
+    finish({ title, score, stars = 0, again = 'Ще раз' }) {
       if (done) return;
       done = true;
       const key = 'best.' + id, old = store.get(key, null);
@@ -62,8 +63,10 @@ function run(game) {
       last = best;
       timer = setTimeout(() => {
         $('rtitle').textContent = title;
+        $('again').textContent = again;
         $('final').textContent = score === null ? '' : game.show(score);
         $('final').hidden = score === null;
+        $('final').className = $('final').textContent.length > 6 ? 'long' : '';
         $('best').textContent = record ? 'Новий рекорд!' : best === null ? '' : `Твій рекорд: ${game.show(best)}`;
         $('earned').textContent = stars ? `+${stars} ★ у скарбничку` : '';
         $('share').hidden = best === null;
@@ -84,7 +87,7 @@ else {
     $('hint').textContent = game.hint;
     $('again').onclick = () => run(game);
     $('restart').onclick = () => { game.reset?.(store); run(game); };
-    $('share').onclick = () => shareText(config.bot, `${game.title}: мій рекорд ${game.show(last)}. Поб’єш?`);
+    $('share').onclick = () => shareText(config.bot, `${game.title}, мій рекорд: ${game.show(last)}. Поб’єш?`);
     run(game);
   }).catch(() => { $('hint').textContent = 'Не вдалося завантажити гру. Перевір інтернет і відкрий її ще раз.'; });
 }
