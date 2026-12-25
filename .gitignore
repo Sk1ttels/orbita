@@ -1,0 +1,5 @@
+.env
+scores.json
+scores.json.tmp
+node_modules/
+bin/
