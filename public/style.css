@@ -17,6 +17,7 @@ h2{font-size:32px;font-weight:800}
 #final{font-size:112px;line-height:1;font-weight:800;color:var(--sun);font-variant-numeric:tabular-nums}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(320px,100%);margin-top:12px}
 .actions .main,.actions [data-act=share],.actions [data-act=back]{grid-column:1/-1}
+[data-act=skins]:has(+[data-act=top][hidden]){grid-column:1/-1}
 button{font:inherit;font-weight:700;color:var(--cream);background:#37325f;border:0;border-radius:16px;min-height:50px;padding:0 16px;cursor:pointer}
 button:active{transform:scale(.97)}
 button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}

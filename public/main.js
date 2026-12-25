@@ -111,12 +111,11 @@ async function api(path, body) {
 function submit(score) {
   if (inTg && score > 0 && !config.static) pending = api('api/score', { initData: tg.initData, score }).catch(() => {});
 }
-// На GitHub Pages сервера немає: беремо config.json і ховаємо спільні рекорди.
-api('api/config').catch(() => api('config.json').then((c) => {
-  document.querySelectorAll('[data-act=top]').forEach((b) => { b.hidden = true; });
-  document.querySelectorAll('[data-act=skins]').forEach((b) => { b.style.gridColumn = '1/-1'; });
-  return { ...c, static: true };
-})).then((c) => { config = c; }).catch(() => {});
+// Спільні рекорди показуємо, лише якщо є сервер. На GitHub Pages його немає: беремо config.json.
+api('api/config').then((c) => {
+  config = c;
+  document.querySelectorAll('[data-act=top]').forEach((b) => { b.hidden = false; });
+}).catch(() => api('config.json').then((c) => { config = { ...c, static: true }; })).catch(() => {});
 
 // --- екрани ---
 let back = 'menu';
