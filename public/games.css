@@ -211,3 +211,19 @@ body.game{display:flex;flex-direction:column;padding:calc(var(--top) - 6px) 16px
 #err{color:var(--sun);min-height:1.4em}#board{width:100%;display:grid;place-items:center}#send{white-space:nowrap;color:var(--sun);min-height:44px;padding:0 12px;font-size:14px}
 .pile{width:88px}.pile .card{margin-left:40px}.pile .card.back{margin:0;left:0;transform:none}
 .duo{padding:0 10px 30px 0}.duo .card{display:inline-flex;justify-content:center;gap:1px;padding-top:5px;font-size:calc(var(--w)*.34)}.duo .card+.card{left:10px;top:28px}
+/* Карти: столи на 2–4 гравців. Підказок немає: жодна карта не виділяється */
+#root:has(.cardbox){position:relative}#play{width:100%;height:100%}
+.foes{display:flex;justify-content:center;gap:8px;width:100%}
+.foe{flex-direction:column;padding:0;gap:4px;min-width:0}.foe .backs{display:flex;align-items:center;padding-left:14px}.foe>span{font-size:14px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foe.small{flex:1;padding:8px 4px;border-radius:14px;background:var(--well)}.foe.small .card{--w:22px;margin-left:-13px;border-width:2px;border-radius:5px}.foe.small b{margin-left:6px}.foe.out,.seat.out{opacity:.55}
+.table.aim .card{outline:3px dashed var(--sun);outline-offset:1px}
+.acts.two{min-height:52px}.acts.two .main{grid-column:span 3}#play .acts,.cardbox .acts{align-content:end}
+.acts [aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.fool{grid-column:1/-1;display:grid;justify-items:center;gap:8px;text-align:center;font-size:20px}.shoulders{display:flex;align-items:flex-end;font-size:64px;line-height:1}.face{font-style:normal;font-size:84px;z-index:1}
+.shoulders .card{--w:44px;margin:0 -8px;transform:rotate(-24deg)}.shoulders .face~.card{transform:rotate(24deg)}
+.seats{display:grid;gap:8px;width:100%}.seats.n2{grid-template-columns:1fr 1fr}.seats.n3{grid-template-columns:repeat(3,1fr)}
+.seat.turn{box-shadow:0 0 0 2px var(--sun)}
+.seats:is(.n2,.n3) .seat{flex-direction:column;gap:4px;padding:8px 4px;text-align:center}.seats:is(.n2,.n3) .card{--w:32px;border-width:2px}.seats:is(.n2,.n3) .info{font-size:14px;max-width:100%}.info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field{width:100%;min-height:52px;padding:0 14px;border:0;border-radius:14px;background:var(--well);color:var(--cream);font:700 18px/1 sans-serif;text-align:center}
+#seats{display:grid;gap:8px;width:100%}#lobby>button,#who>button{width:100%}#lobby{gap:10px}.task.empty{opacity:.55;justify-content:center;background:none;border:2px dashed var(--lift)}.task button{background:none;min-width:44px}
+#more{color:var(--sun);white-space:nowrap}

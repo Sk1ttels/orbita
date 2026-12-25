@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta property="og:title" content="Тебе кличуть за стіл!">
+<meta property="og:description" content="Карти з друзями просто з телефона">
+<title>Стіл з друзями</title>
+<script src="theme.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script type="module" src="table.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="games.css">
+</head>
+<body class="game">
+<header><button class="home">‹ Ігри</button><span class="coins"><i>✦</i> <span id="stars">0</span></span><button id="mute"></button></header>
+<div class="headline"><h1 id="title"></h1><output id="score"></output></div>
+<main id="stage"><div id="root">
+  <form id="who" class="col" hidden><p>Як тебе звати за столом?</p><input id="name" class="field" maxlength="14" aria-label="Твоє ім’я" autocomplete="off"><button class="main">Сісти за стіл</button></form>
+  <div id="lobby" class="col" hidden>
+    <div id="seats"></div>
+    <button id="invite" class="main">Запросити за посиланням</button>
+    <button id="copy">Скопіювати посилання</button>
+    <button id="bot" hidden>Додати бота</button>
+    <button id="start" class="main" hidden>Почати гру</button>
+  </div>
+  <div id="play" hidden></div>
+</div></main>
+<footer><p id="hint" role="status"></p><button id="more" hidden></button></footer>
+</body>
+</html>

@@ -8,6 +8,7 @@ const S = await import('../public/shop.js');
 const { store, merge, snapshot } = await import('../public/store.js');
 const { startSync } = await import('../public/sync.js');
 const { better, newCode, codeGame } = await import('../public/room.js');
+const { startTarget } = await import('../public/logic.js');
 const { GAMES } = await import('../public/catalog.js');
 const RealDate = Date;
 const at = (iso) => { const t = RealDate.parse(iso); globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return t; } }; };
@@ -72,6 +73,7 @@ test('кімната: приймає лише чесне продовження 
   for (const b of [null, {}, { round: 1, moves: [4] }, { round: 1, moves: [4, 1, 2] }, { round: 0, moves: [1, 2, 3] }, { round: 2, moves: 'x' }]) assert.equal(better(a, b, ok), false);
   assert.equal(better(a, { round: 1, moves: [4, 0, 0] }, () => false), false);
   assert.equal(codeGame(newCode('four')), 'four'); assert.equal(codeGame('912345'), null);
+  assert.equal(startTarget('r_312345', GAMES), 'table.html?room=312345'); assert.equal(startTarget('r_112345', GAMES), 'duo.html?room=112345'); assert.equal(startTarget('r_912345', GAMES), null);
 });
 test('англійська: кожен напис на сторінках має переклад', async () => {
   reset(); store.set('lang', 'en');

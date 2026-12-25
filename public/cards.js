@@ -1,76 +1,142 @@
-// Карти: правила «Дурня» й покеру та бот до них. Карта: { r: 2..14, s: 0..3 }, масті ♠ ♥ ♦ ♣.
-import { shuffle } from './logic.js';
+// Карти: правила «Дурня» й покеру та бот до них. Карта: число s * 20 + r, де r 2..14, s 0..3: масті ♠ ♥ ♦ ♣.
 export const SUITS = ['♠', '♥', '♦', '♣'].map((x) => x + '\uFE0E');
 export const rank = (r) => ((globalThis.LANG === 'en' ? { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' } : { 11: 'В', 12: 'Д', 13: 'К', 14: 'Т' })[r] ?? String(r));
-export const deck = (from) => [0, 1, 2, 3].flatMap((s) => Array.from({ length: 15 - from }, (_, i) => ({ r: from + i, s })));
+export const deck = (from) => [0, 1, 2, 3].flatMap((s) => Array.from({ length: 15 - from }, (_, i) => s * 20 + from + i));
 
-// --- Підкидний дурень на двох, 36 карт. Гравець 0: людина, 1: бот.
+export const R = (c) => c % 20, M = (c) => Math.floor(c / 20);
+const mix = (list, rng) => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
+
+// --- Підкидний дурень на 2–4 гравців, 36 карт, з махльожем і погонами.
+// Покласти можна будь-яку карту. Нечесну інші можуть показати: тоді вона повертається, а винного покарано.
 export class Durak {
-  constructor(cards = shuffle(deck(6))) {
-    this.deck = cards.slice();
+  constructor(n = 2, { rng = Math.random, cards } = {}) {
+    this.n = n;
+    this.deck = cards ?? mix(deck(6), rng);
     this.trump = this.deck[0]; // лежить знизу, її беруть останньою
-    this.hands = [[], []];
-    this.att = 0;
-    this.table = [];
+    this.hands = Array.from({ length: n }, () => this.deck.splice(-6));
+    this.out = Array(n).fill(false);
+    this.over = null; // { loser: місце або null (нічия), sixes: погони }
+    this.note = { n: 0, k: 'start' };
+    const low = this.hands.map((h) => Math.min(99, ...h.filter((c) => M(c) === M(this.trump)).map(R)));
+    this.bout(low.indexOf(Math.min(...low)));
+  }
+  static from(data) { return Object.assign(Object.create(Durak.prototype), data); }
+  after(p) { do p = (p + 1) % this.n; while (this.out[p]); return p; }
+  bout(att) {
+    this.att = att;
+    this.def = this.after(att);
+    this.table = []; // { a, d, by, bad, badD, seen, seenD }
     this.taking = false;
-    this.over = null; // 0 чи 1: хто переміг, 'draw': нічия
-    this.fill();
-    const low = (h) => Math.min(99, ...h.filter((c) => c.s === this.trump.s).map((c) => c.r));
-    this.att = low(this.hands[1]) < low(this.hands[0]) ? 1 : 0;
-    this.limit = 6;
+    this.limit = Math.min(6, this.hands[this.def].length);
+    for (const k of ['passed', 'blind', 'barred']) this[k] = Array(this.n).fill(false);
+    this.sixes = Array(this.n).fill(0); // скільки шісток підряд гравець поклав останніми
   }
-  get def() { return 1 - this.att; }
-  get open() { return this.table.find((p) => !p.d); }
-  // чий зараз хід
-  get turn() { return this.taking || !this.open ? this.att : this.def; }
-  fill() { for (const p of [this.att, 1 - this.att]) while (this.hands[p].length < 6 && this.deck.length) this.hands[p].push(this.deck.pop()); }
-  beats(a, d) { return d.s === a.s ? d.r > a.r : d.s === this.trump.s; }
-  can(p, c) {
-    if (this.over !== null || p !== this.turn || !this.hands[p].includes(c)) return false;
-    if (p === this.def) return this.beats(this.open.a, c);
-    if (!this.table.length) return true;
-    return this.table.length < this.limit && this.table.some((t) => t.a.r === c.r || t.d?.r === c.r);
+  say(k, who) { this.note = { n: this.note.n + 1, k, who }; return true; }
+  get open() { return this.taking ? undefined : this.table.find((t) => t.d == null); }
+  can(p) { // чи є в гравця хід
+    if (this.over || this.out[p]) return false;
+    if (this.open) return p === this.def;
+    return this.table.length ? p !== this.def && !this.passed[p] : p === this.att;
   }
-  play(p, c) {
-    if (!this.can(p, c)) return false;
-    if (!this.table.length) this.limit = Math.min(6, this.hands[this.def].length);
-    this.hands[p].splice(this.hands[p].indexOf(c), 1);
-    if (p === this.att) this.table.push({ a: c, d: null }); else this.open.d = c;
-    return true;
-  }
-  // підкидати вже нічого або нікуди
-  get stuck() { return !this.hands[this.att].some((c) => this.can(this.att, c)); }
-  take(p) { if (p !== this.def || this.turn !== p || !this.open) return false; this.taking = true; return true; }
-  // нападник закінчує: «бито» або «досить», якщо інший бере
-  pass(p) {
-    if (p !== this.att || this.turn !== p || !this.table.length) return false;
-    const taken = this.taking, d = this.def;
-    if (taken) this.hands[d].push(...this.table.flatMap((t) => [t.a, t.d].filter(Boolean)));
-    this.table = [];
-    this.taking = false;
-    this.fill();
-    if (!taken) this.att = d;
-    if (!this.deck.length) {
-      const [a, b] = this.hands.map((h) => h.length);
-      if (!a || !b) this.over = !a && !b ? 'draw' : a ? 1 : 0;
+  beats(a, d) { return M(d) === M(a) ? R(d) > R(a) : M(d) === M(this.trump); }
+  fair(p, c) { return this.open ? this.beats(this.open.a, c) : !this.table.length || this.table.some((t) => R(t.a) === R(c) || (t.d != null && R(t.d) === R(c))); }
+  room(p) { return this.table.length < this.limit && !this.barred[p]; }
+  wake() { this.passed = this.passed.map((_, p) => this.barred[p]); }
+  do(p, m, rng = Math.random) {
+    if (!Number.isInteger(p) || !m || this.over || this.out[p] !== false) return false;
+    if (m.k === 'accuse') return this.accuse(p, m.i, m.d === true);
+    if (!this.can(p)) return false;
+    if (m.k === 'play') {
+      const h = this.hands[p], at = h.indexOf(m.c), t = this.open, bad = at >= 0 && !this.fair(p, m.c);
+      if (at < 0 || (!t && !this.room(p))) return false;
+      h.splice(at, 1);
+      const seen = bad ? this.hands.map(() => rng() < 0.4) : []; // хто з ботів помітить
+      if (t) Object.assign(t, { d: m.c, badD: bad, seenD: seen });
+      else this.table.push({ a: m.c, d: null, by: p, bad, seen });
+      this.sixes[p] = !t && R(m.c) === 6 ? this.sixes[p] + 1 : 0;
+      this.wake();
+      if (!this.open) this.settle();
+      return this.say('play', p);
     }
-    return true;
+    if (m.k === 'take' && p === this.def) { this.taking = true; this.wake(); this.settle(); return this.say('take', p); }
+    if (m.k === 'pass' && p !== this.def && this.table.length) { this.passed[p] = true; this.settle(); return true; }
+    return false;
   }
-  // що зробить бот: карта, 'take' або 'pass'. У чужі карти не зазирає.
-  bot(p = 1) {
-    const cost = (c) => c.r + (c.s === this.trump.s ? 20 : 0), h = this.hands[p].filter((c) => this.can(p, c)).sort((a, b) => cost(a) - cost(b));
+  accuse(p, i, d) {
+    const t = Number.isInteger(i) ? this.table[i] : null, who = d ? this.def : t?.by;
+    if (!t || (d && t.d == null) || who === p || this.blind[p]) return false;
+    if (!(d ? t.badD : t.bad)) { this.blind[p] = true; return this.say('wrong', p); }
+    if (d) { // той, хто відбивався нечесно, забирає карту й бере стіл
+      this.hands[this.def].push(t.d);
+      t.d = null; t.badD = false;
+      this.taking = true;
+    } else { // підкинув зайве: карта назад, і до кінця кону він не підкидає
+      this.table.splice(i, 1);
+      this.hands[t.by].push(t.a);
+      if (t.d != null) this.hands[this.def].push(t.d);
+      this.barred[t.by] = true;
+      this.sixes[t.by] = 0;
+    }
+    this.wake();
+    this.settle();
+    return this.say('caught', who);
+  }
+  // кон закінчено, коли всі, хто нападає, сказали «бито»
+  settle() {
+    if (this.over || this.open || !this.table.length || this.hands.some((_, p) => p !== this.def && !this.out[p] && !this.passed[p])) return;
+    const { taking, def, att, sixes } = this;
+    if (taking) this.hands[def].push(...this.table.flatMap((t) => [t.a, t.d]).filter((c) => c != null));
+    const order = [att];
+    for (let p = this.after(att); p !== att; p = this.after(p)) if (p !== def) order.push(p);
+    for (const p of [...order, def]) while (this.hands[p].length < 6 && this.deck.length) this.hands[p].push(this.deck.pop());
+    const gone = [];
+    if (!this.deck.length) this.hands.forEach((h, p) => { if (!h.length && !this.out[p]) { this.out[p] = true; gone.push(p); } });
+    const left = this.hands.map((_, p) => p).filter((p) => !this.out[p]);
+    this.table = [];
+    this.taking = false;
+    this.say(taking ? 'took' : 'beat', def);
+    if (left.length < 2) {
+      const loser = left[0] ?? null;
+      this.over = { loser, sixes: loser === def ? Math.max(0, ...gone.map((p) => sixes[p])) : 0 };
+    } else this.bout(taking ? this.after(def) : this.out[def] ? this.after(def) : def);
+  }
+  // що бачить гравець p: чужих карт і нечесних позначок тут немає
+  view(p) {
+    return { game: 'durak', me: p, hand: this.hands[p], counts: this.hands.map((h) => h.length), out: this.out, deck: this.deck.length, trump: this.trump, table: this.table.map(({ a, d, by }) => ({ a, d, by })),
+      att: this.att, def: this.def, taking: this.taking, can: this.can(p), blind: this.blind[p], over: this.over, note: this.note };
+  }
+  suspect(p) { // бот помітив махльож
+    if (this.over || this.out[p] || this.blind[p]) return null;
+    for (const [i, t] of this.table.entries()) {
+      if (t.d != null && t.badD && t.seenD[p] && p !== this.def) return { k: 'accuse', i, d: true };
+      if (t.bad && t.seen[p] && t.by !== p) return { k: 'accuse', i };
+    }
+    return null;
+  }
+  bot(p, { rng = Math.random, cheat = true } = {}) {
+    const s = this.suspect(p);
+    if (s) return s;
+    const cost = (c) => R(c) + (M(c) === M(this.trump) ? 20 : 0), all = this.hands[p].slice().sort((a, b) => cost(a) - cost(b)), h = all.filter((c) => this.fair(p, c));
     const late = this.deck.length < 4;
-    if (p === this.def) {
-      if (!h.length) return 'take';
-      // не витрачати старший козир на дрібну карту на початку
-      return !late && cost(h[0]) > 31 && this.table.length < 3 && cost(this.open.a) < 12 ? 'take' : h[0];
+    if (this.open) {
+      if (h.length && (late || cost(h[0]) <= 31 || this.table.length > 2 || cost(this.open.a) >= 12)) return { k: 'play', c: h[0] };
+      const low = all.filter((c) => cost(c) < 20);
+      if (!h.length && cheat && low.length && rng() < 0.3) return { k: 'play', c: low[low.length - 1] };
+      return { k: 'take' };
     }
     if (!this.table.length) {
-      const pair = h.find((c) => c.r < 12 && c.s !== this.trump.s && h.some((x) => x !== c && x.r === c.r && x.s !== this.trump.s));
-      return pair && pair.r <= h[0].r + 2 ? pair : h[0];
+      const pair = h.find((c) => cost(c) < 12 && h.some((x) => x !== c && R(x) === R(c) && cost(x) < 20));
+      return { k: 'play', c: pair !== undefined && R(pair) <= R(h[0]) + 2 ? pair : h[0] };
     }
-    return h.length && cost(h[0]) < (late ? 33 : this.taking ? 12 : 14) ? h[0] : 'pass';
+    if (this.room(p)) {
+      if (h.length && cost(h[0]) < (late ? 33 : this.taking ? 12 : 14)) return { k: 'play', c: h[0] };
+      if (cheat && all.length && cost(all[0]) < 10 && rng() < 0.08) return { k: 'play', c: all[0] };
+    }
+    return { k: 'pass' };
   }
+  // хто з ботів має щось зробити; -1, якщо ніхто
+  next(isBot) { return this.hands.findIndex((_, p) => isBot(p) && (this.can(p) || this.suspect(p) !== null)); }
+  get waiting() { return this.hands.map((_, p) => p).filter((p) => this.can(p)); }
 }
 
 // --- Покер: техаський холдем
@@ -85,7 +151,7 @@ function straight(ranks) { // найвища карта стріту або 0
 export function strength(cards) {
   const pack = (kind, list) => [0, 1, 2, 3, 4].reduce((v, i) => v * 15 + (list[i] ?? 0), kind);
   const n = Array(15).fill(0), suits = [[], [], [], []];
-  for (const c of cards) { n[c.r]++; suits[c.s].push(c.r); }
+  for (const c of cards) { n[R(c)]++; suits[M(c)].push(R(c)); }
   const flush = suits.find((x) => x.length >= 5)?.sort((a, b) => b - a), sf = flush && straight(flush);
   if (sf) return pack(8, [sf]);
   const by = (k) => { const o = []; for (let r = 14; r > 1; r--) if (n[r] === k) o.push(r); return o; };
@@ -102,105 +168,127 @@ export function strength(cards) {
 }
 export const handName = (cards) => HANDS[Math.floor(strength(cards) / 15 ** 5)];
 
-// Матч один на один до останньої фішки. bets: ставки поточного кола, pot: зібране раніше.
-export class Poker {
-  constructor({ stack = 1000, rng = Math.random } = {}) {
-    this.rng = rng;
-    this.stacks = [stack, stack];
-    this.total = stack * 2;
+// Стіл на 2–4 гравців, грають до останньої фішки. bets: ставки поточного кола, paid: усе внесене за роздачу.
+export class Holdem {
+  constructor(n = 2, { stack = 1000, rng = Math.random } = {}) {
+    this.n = n;
+    this.stacks = Array(n).fill(stack);
+    this.total = n * stack;
     this.hand = 0;
-    this.button = rng() < 0.5 ? 0 : 1;
-    this.deal();
+    this.dealer = Math.floor(rng() * n);
+    this.note = { n: 0, k: 'start' };
+    this.deal(rng);
   }
+  static from(data) { return Object.assign(Object.create(Holdem.prototype), data); }
   get blind() { return 20 * 2 ** Math.min(6, Math.floor((this.hand - 1) / 5)); } // подвоюється кожні 5 роздач
-  get pool() { return this.pot + this.bets[0] + this.bets[1]; }
-  deal() {
+  get pool() { return this.paid.reduce((a, b) => a + b, 0); }
+  get top() { return Math.max(...this.bets); }
+  seats(from) { return Array.from({ length: this.n }, (_, i) => (from + 1 + i) % this.n); }
+  deal(rng = Math.random) {
     this.hand++;
-    this.button = 1 - this.button;
-    const d = deck(2);
-    for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(this.rng() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
-    this.cards = [d.splice(0, 2), d.splice(0, 2)];
-    this.rest = d;
+    const d = mix(deck(2), rng), alive = this.stacks.map((x) => x > 0);
+    this.dealer = this.seats(this.dealer).find((p) => alive[p]);
+    this.cards = alive.map((a) => (a ? d.splice(0, 2) : []));
+    this.rest = d.slice(0, 5);
     this.board = [];
-    this.pot = 0;
-    this.bets = [0, 0];
+    this.folded = alive.map((a) => !a);
+    this.bets = Array(this.n).fill(0);
+    this.paid = Array(this.n).fill(0);
+    this.moved = Array(this.n).fill(false);
     this.result = null;
-    this.put(this.button, this.blind / 2);
-    this.put(1 - this.button, this.blind);
     this.step = this.blind;
-    this.turn = this.button;
-    this.moved = [false, false];
-    // блайнд з'їв увесь стек: відповідати вже нема кому
-    if (!this.stacks[this.turn] || (!this.stacks[1 - this.turn] && this.bets[this.turn] >= this.bets[1 - this.turn])) this.next();
+    const order = this.seats(this.dealer).filter((p) => alive[p]); // роздавач останній
+    const [small, big] = order.length === 2 ? [this.dealer, order[0]] : order;
+    this.put(small, this.blind / 2);
+    this.put(big, this.blind);
+    this.go(big);
   }
-  put(p, n) { const x = Math.min(n, this.stacks[p]); this.stacks[p] -= x; this.bets[p] += x; }
-  get owe() { return Math.min(this.stacks[this.turn], Math.max(0, this.bets[1 - this.turn] - this.bets[this.turn])); }
-  // межі «підняти до»; null, якщо піднімати не можна
-  get range() {
-    const p = this.turn, max = this.bets[p] + this.stacks[p], top = this.bets[1 - p];
-    if (this.result || max <= top || !this.stacks[1 - p]) return null;
-    return { min: Math.min(max, top + this.step), max };
+  put(p, n) { const x = Math.min(n, this.stacks[p]); this.stacks[p] -= x; this.bets[p] += x; this.paid[p] += x; }
+  get inside() { return this.folded.flatMap((f, p) => (f ? [] : [p])); }
+  get rich() { return this.inside.filter((p) => this.stacks[p] > 0); } // ще можуть ставити
+  owe(p) { return Math.min(this.stacks[p], this.top - this.bets[p]); }
+  range(p) { // межі «підняти до»; null, якщо піднімати не можна
+    const max = this.bets[p] + this.stacks[p];
+    if (this.result || max <= this.top || !this.rich.some((x) => x !== p)) return null;
+    return { min: Math.min(max, this.top + this.step), max };
   }
-  act(kind, to) {
-    if (this.result) return false;
-    const p = this.turn, o = 1 - p;
-    if (kind === 'fold') return this.end(o, 'fold');
-    if (kind === 'raise') {
-      const r = this.range;
-      if (!r || !(to >= r.min && to <= r.max)) return false;
-      this.step = Math.max(this.step, to - this.bets[o]);
-      this.put(p, Math.round(to) - this.bets[p]);
-      this.moved = [false, false];
-    } else this.put(p, this.owe);
+  do(p, m) {
+    if (this.result || p !== this.turn || !m) return false;
+    const owe = this.owe(p);
+    if (m.k === 'fold') this.folded[p] = true;
+    else if (m.k === 'call') this.put(p, owe);
+    else if (m.k === 'raise') {
+      const r = this.range(p);
+      if (!r || !Number.isInteger(m.to) || m.to < r.min || m.to > r.max) return false;
+      this.step = Math.max(this.step, m.to - this.top);
+      this.put(p, m.to - this.bets[p]);
+      this.moved.fill(false);
+    } else return false;
     this.moved[p] = true;
-    if (kind !== 'raise' && (this.moved[o] || !this.stacks[o] || !this.stacks[p])) this.next(); // комусь нема чим ходити: торг скінчився
-    else this.turn = o;
+    this.note = { n: this.note.n + 1, k: m.k === 'call' && !owe ? 'check' : m.k, who: p, to: m.to };
+    this.go(p);
     return true;
   }
-  next() {
-    // зайве, на що суперникові не вистачило, повертається
-    const d = this.bets[0] - this.bets[1];
-    if (d) { const p = d > 0 ? 0 : 1; this.bets[p] -= Math.abs(d); this.stacks[p] += Math.abs(d); }
-    this.pot += this.bets[0] + this.bets[1];
-    this.bets = [0, 0];
-    if (this.board.length === 5) return this.show();
-    this.board.push(...this.rest.splice(0, this.board.length ? 1 : 3));
+  go(from) { // передає хід далі або закриває коло
+    if (this.inside.length === 1) return this.finish();
+    const rich = this.rich, need = (p) => this.bets[p] < this.top || (!this.moved[p] && rich.length > 1);
+    const p = this.seats(from).find((x) => rich.includes(x) && need(x));
+    if (p !== undefined) { this.turn = p; return; }
+    this.bets.fill(0);
+    this.moved.fill(false);
     this.step = this.blind;
-    this.moved = [false, false];
-    this.turn = 1 - this.button;
-    if (!this.stacks[0] || !this.stacks[1]) this.next(); // олл-ін: просто відкриваємо решту
+    if (this.board.length === 5) return this.finish();
+    this.board.push(...this.rest.splice(0, this.board.length ? 1 : 3));
+    this.go(this.dealer);
   }
-  show() {
-    const [a, b] = this.cards.map((c) => strength([...c, ...this.board]));
-    return this.end(a === b ? null : a > b ? 0 : 1, 'show');
+  finish() {
+    const wins = Array(this.n).fill(0), inside = this.inside, show = inside.length > 1;
+    // ставка, на яку ніхто не відповів, просто повертається
+    const [a, b] = this.paid.map((x, p) => [x, p]).sort((x, y) => y[0] - x[0]);
+    if (a[0] > b[0]) { this.stacks[a[1]] += a[0] - b[0]; this.paid[a[1]] = b[0]; }
+    const pot = this.pool, power = inside.map((p) => (show ? strength([...this.cards[p], ...this.board]) : 1));
+    const levels = [...new Set(inside.map((p) => this.paid[p]))].sort((x, y) => x - y);
+    let low = 0;
+    levels.forEach((lv, i) => { // побічні банки
+      const cap = i === levels.length - 1 ? Infinity : lv, sum = this.paid.reduce((t, x) => t + Math.max(0, Math.min(x, cap) - low), 0);
+      const who = inside.filter((p) => this.paid[p] >= lv), best = Math.max(...who.map((p) => power[inside.indexOf(p)])), lucky = this.seats(this.dealer).filter((p) => who.includes(p) && power[inside.indexOf(p)] === best);
+      lucky.forEach((p, k) => { wins[p] += Math.floor(sum / lucky.length) + (k < sum % lucky.length ? 1 : 0); });
+      low = lv;
+    });
+    wins.forEach((x, p) => { this.stacks[p] += x; });
+    this.bets.fill(0);
+    this.paid.fill(0);
+    this.turn = -1;
+    this.result = { wins, pot, show };
   }
-  end(who, how) {
-    const pot = this.pool;
-    this.pot = 0;
-    this.bets = [0, 0];
-    if (who === null) { this.stacks[0] += Math.floor(pot / 2); this.stacks[1] += Math.ceil(pot / 2); } else this.stacks[who] += pot;
-    this.result = { who, how, pot };
-    return true;
+  get winner() { const alive = this.stacks.flatMap((x, p) => (x > 0 ? [p] : [])); return this.result && alive.length === 1 ? alive[0] : null; }
+  get over() { return this.winner === null ? null : { winner: this.winner }; }
+  view(p) {
+    const mine = this.turn === p && !this.result;
+    return { game: 'poker', me: p, stacks: this.stacks, bets: this.bets, folded: this.folded, dealer: this.dealer, turn: this.turn, board: this.board, pool: this.pool, blind: this.blind, result: this.result, over: this.over, note: this.note,
+      cards: this.cards.map((c, i) => (i === p || (this.result?.show && !this.folded[i]) ? c : c.map(() => 0))), owe: mine ? this.owe(p) : 0, range: mine ? this.range(p) : null };
   }
-  get winner() { return this.result && (!this.stacks[0] ? 1 : !this.stacks[1] ? 0 : null); }
   // шанс виграти проти випадкових карт; бот бачить лише свої карти й стіл
-  equity(p, times = 220) {
-    const known = [...this.cards[p], ...this.board], pool = deck(2).filter((c) => !known.some((k) => k.r === c.r && k.s === c.s));
-    const need = 7 - this.board.length;
+  equity(p, times = 160, rng = Math.random) {
+    const foes = this.inside.length - 1, known = [...this.cards[p], ...this.board], pool = deck(2).filter((c) => !known.includes(c)), miss = 5 - this.board.length, need = miss + foes * 2;
     let win = 0;
     for (let i = 0; i < times; i++) {
-      for (let k = 0; k < need; k++) { const j = k + Math.floor(this.rng() * (pool.length - k)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
-      const board = [...this.board, ...pool.slice(2, need)], a = strength([...this.cards[p], ...board]), b = strength([...pool.slice(0, 2), ...board]);
-      win += a > b ? 1 : a === b ? 0.5 : 0;
+      for (let k = 0; k < need; k++) { const j = k + Math.floor(rng() * (pool.length - k)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
+      const board = [...this.board, ...pool.slice(0, miss)], a = strength([...this.cards[p], ...board]);
+      let same = 1, ok = true;
+      for (let f = 0; f < foes && ok; f++) { const b = strength([pool[miss + f * 2], pool[miss + f * 2 + 1], ...board]); if (b > a) ok = false; else if (b === a) same++; }
+      if (ok) win += 1 / same;
     }
     return win / times;
   }
-  bot() {
-    const p = this.turn, e = this.equity(p), r = this.range, luck = this.rng(), owe = this.owe, pool = this.pool;
-    const raise = (part) => { const to = Math.round((this.bets[1 - p] + (pool + owe) * part) / 10) * 10; return ['raise', Math.max(r.min, Math.min(r.max, to))]; };
-    if (!owe) return r && (e > 0.62 ? luck < 0.8 : luck < 0.12) ? raise(0.45 + this.rng() * 0.4) : ['call'];
+  bot(p, { rng = Math.random } = {}) {
+    const e = this.equity(p, 160, rng), rel = (e * this.inside.length) / 2, r = this.range(p), luck = rng(), owe = this.owe(p), pool = this.pool;
+    const raise = (part) => ({ k: 'raise', to: Math.max(r.min, Math.min(r.max, Math.round((this.top + (pool + owe) * part) / 10) * 10)) });
+    if (!owe) return r && (rel > 0.62 ? luck < 0.8 : luck < 0.1) ? raise(0.45 + rng() * 0.4) : { k: 'call' };
     const fear = Math.min(0.12, (owe / this.total) * 0.35); // велика ставка рідко буває з порожніми картами
-    if (r && ((e - fear > 0.74 && luck < 0.7) || luck < 0.03)) return raise(0.7 + this.rng() * 0.5);
-    return e - fear > owe / (pool + owe) + 0.03 ? ['call'] : ['fold'];
+    if (r && ((rel - fear > 0.74 && luck < 0.7) || luck < 0.03)) return raise(0.7 + rng() * 0.5);
+    return e - fear > owe / (pool + owe) + 0.03 ? { k: 'call' } : { k: 'fold' };
   }
+  next(isBot) { return !this.result && isBot(this.turn) ? this.turn : -1; }
+  get waiting() { return this.result ? [] : [this.turn]; }
 }

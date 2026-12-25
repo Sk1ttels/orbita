@@ -135,6 +135,7 @@ export function shuffle(list, rng = Math.random) {
 export function startTarget(param, games) {
   if (typeof param !== 'string') return null;
   if (param.startsWith('g_')) return games.find((g) => g.id === param.slice(2))?.href ?? null;
+  if (/^r_[1-4]\d{5}$/.test(param)) return `${param[2] < 3 ? 'duo' : 'table'}.html?room=${param.slice(2)}`;
   if (!param.startsWith('d_')) return null;
   try {
     const raw = atob(param.slice(2).replace(/-/g, '+').replace(/_/g, '/'));

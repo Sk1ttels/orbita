@@ -65,6 +65,7 @@ function run(game) {
     root: $('root'), haptic, beep, store,
     swipe: (fn, repeat) => onSwipe($('stage'), fn, repeat),
     score: (text) => { $('score').textContent = text; },
+    invite(href) { const b = $('power'); b.textContent = '👥 З друзями'; b.hidden = false; b.onclick = () => { location.href = href; }; },
     // допомога під час гри: use() повертає true, якщо спрацювала, і лише тоді списуємо іскри
     power({ label, cost, use }) {
       const b = $('power'), text = () => { b.textContent = `${label} ${cost} ✦`; };

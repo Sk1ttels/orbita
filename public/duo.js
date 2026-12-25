@@ -1,10 +1,10 @@
 // Гра вдвох: лобі з кодом і дошка. Хід = номер клітинки (хрестики) або стовпчика (чотири в ряд).
-import { $, store, haptic, beep, isMuted, toggleMute, backButton, goHome, shareText, sync } from './common.js';
+import { $, store, haptic, beep, isMuted, toggleMute, backButton, goHome, shareUrl, sync } from './common.js';
 import { line3, line4, landing } from './logic2.js';
 import { el } from './kit.js';
 import { bank } from './shop.js';
 import { config } from './cloud.js';
-import { openRoom, newCode, codeGame } from './room.js';
+import { openRoom, newCode, codeGame, roomPage, roomLink } from './room.js';
 
 const RULE = {
   ttt: { title: 'Хрестики', cells: 9, line: line3, marks: ['✕', '◯'], put: (b, m) => (Number.isInteger(m) && m >= 0 && m < 9 && !b[m] ? m : -1) },
@@ -24,12 +24,13 @@ $('stars').textContent = bank();
 const mute = () => { $('mute').textContent = isMuted() ? 'Без звуку' : 'Звук'; };
 mute(); $('mute').onclick = () => { toggleMute(); mute(); };
 document.querySelector('.home').onclick = goHome;
-document.querySelectorAll('[data-new]').forEach((b) => { b.onclick = () => enter(newCode(b.dataset.new), 0); });
-$('join').onsubmit = (e) => { e.preventDefault(); const v = $('code').value.replace(/\D/g, ''); if (codeGame(v)) enter(v, 1); else { $('err').textContent = 'Код має 6 цифр. Перевір його ще раз.'; haptic('error'); } };
-$('send').onclick = () => shareText(link, `Зіграймо в «${RULE[game].title}»! Відкрий гру, натисни «Гра з другом» і введи код ${code}`);
+document.querySelectorAll('[data-new]').forEach((b) => { b.onclick = () => { if (RULE[b.dataset.new]) enter(newCode(b.dataset.new), 0); else location.href = `table.html?new=${b.dataset.new}`; }; });
+$('join').onsubmit = (e) => { e.preventDefault(); const v = $('code').value.replace(/\D/g, ''); if (RULE[codeGame(v)]) enter(v, 1); else if (codeGame(v)) location.href = roomPage(v); else { $('err').textContent = 'Код має 6 цифр. Перевір його ще раз.'; haptic('error'); } };
+$('send').onclick = () => shareUrl(roomLink(code, link), `Зіграймо в «${RULE[game].title}»! Код кімнати: ${code}`);
 $('next').onclick = () => { state = { round: state.round + 1, moves: [] }; room.set(state); draw(); };
 
 function enter(c, s) {
+  history.replaceState(null, '', `duo.html?room=${c}`);
   code = c; side = s; game = codeGame(c); state = { round: 0, moves: [] };
   const rule = RULE[game];
   // той самий код після перезавантаження сторінки повертає на своє місце
@@ -68,4 +69,6 @@ function draw() {
 }
 const q = new URLSearchParams(location.search);
 if (q.has('busy')) $('err').textContent = 'У цій кімнаті вже грають двоє. Створи свою.';
-try { const old = JSON.parse(sessionStorage.getItem('orbit.room')); if (old && codeGame(old.code) && performance.getEntriesByType('navigation')[0]?.type === 'reload') enter(old.code, old.side); } catch {}
+try { const l = JSON.parse(localStorage.getItem('igro.last')); if (l && Date.now() - l.at < 72e5 && codeGame(l.code)) { $('return').hidden = false; $('return').onclick = () => { location.href = roomPage(l.code); }; } } catch {}
+const asked = q.get('room');
+if (RULE[codeGame(asked)]) { let old = null; try { old = JSON.parse(sessionStorage.getItem('orbit.room')); } catch {} enter(asked, old?.code === asked ? old.side : 1); }
