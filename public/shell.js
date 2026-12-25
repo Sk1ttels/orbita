@@ -2,10 +2,16 @@
 import { $, store, haptic, beep, isMuted, toggleMute, backButton, goHome, shareText } from './common.js';
 import { GAMES } from './catalog.js';
 import { config as loadConfig, hasCloud, submit, fillTop } from './cloud.js';
+import { rewardButton } from './rewards.js';
 
 const IDS = GAMES.filter((g) => !['orbit', 'melodix'].includes(g.id)).map((g) => g.id);
 const id = new URLSearchParams(location.search).get('g');
-let config = {}, stop, timer, last;
+let config = {}, stop, timer, last, earned = 0;
+const double = rewardButton($('reward'), {
+  label: () => `Подвоїти: ще +${earned} ★ за рекламу`,
+  amount: () => earned,
+  onPaid: (n) => { drawBank(); haptic('success'); double.hide(); $('earned').textContent = `+${n * 2} ★ у скарбничку`; },
+});
 loadConfig.then((c) => { config = c; });
 hasCloud().then((on) => { $('top').hidden = !on; });
 
@@ -45,6 +51,7 @@ function run(game) {
   stop?.();
   clearTimeout(timer);
   $('result').hidden = true;
+  double.hide();
   $('root').replaceChildren();
   $('score').textContent = '';
   let done = false;
@@ -72,6 +79,8 @@ function run(game) {
         $('final').className = $('final').textContent.length > 6 ? 'long' : '';
         $('best').textContent = record ? 'Новий рекорд!' : best === null ? '' : `Твій рекорд: ${game.show(best)}`;
         $('earned').textContent = stars ? `+${stars} ★ у скарбничку` : '';
+        earned = stars;
+        if (stars) double.show();
         $('share').hidden = best === null;
         $('extra').hidden = !link;
         if (link) { $('extra').textContent = link.text; $('extra').onclick = () => { location.href = link.href; }; }

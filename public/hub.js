@@ -1,5 +1,6 @@
-import { $, tg, store, backButton } from './common.js';
+import { $, tg, store, haptic, backButton } from './common.js';
 import { startTarget } from './logic.js';
+import { rewardButton } from './rewards.js';
 import { SECTIONS, GAMES } from './catalog.js';
 
 backButton(false);
@@ -30,4 +31,7 @@ function draw() {
   for (const [g, s] of labels) { const b = store.get(g.best, 0); s.textContent = g.id === 'melodix' ? 'Музичний квіз' : b ? `${b}${g.unit}` : ''; }
 }
 draw();
+const onPaid = () => { draw(); haptic('success'); };
+rewardButton($('reward'), { label: () => '+10 ★ за перегляд реклами', amount: () => 10, onPaid }).show();
+rewardButton($('partner'), { label: () => '+5 ★ за перехід на сайт партнера', amount: () => 5, onPaid, pop: true }).show();
 addEventListener('pageshow', draw); // повернення кнопкою «назад» з кешу

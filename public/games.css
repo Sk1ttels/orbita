@@ -122,3 +122,6 @@ body.game{display:flex;flex-direction:column;padding:calc(var(--top) - 6px) 16px
 #tlist{width:min(360px,100%);overflow-y:auto;min-height:80px}
 #tops .actions button{grid-column:1/-1}
 @media (prefers-reduced-motion:reduce){.disc.spin{animation:none}}
+/* Реклама за зірки */
+#reward,#partner{color:var(--sun)}
+.hub :is(#reward,#partner){display:block;width:100%;margin-top:10px}
