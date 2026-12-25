@@ -1,7 +1,11 @@
-import { $, store, backButton } from './common.js';
+import { $, tg, store, backButton } from './common.js';
+import { startTarget } from './logic.js';
 import { SECTIONS, GAMES } from './catalog.js';
 
 backButton(false);
+// Посилання-виклик t.me/бот?startapp=… : один раз за сеанс, щоб кнопка «Назад» повертала сюди
+const start = tg?.initDataUnsafe?.start_param, target = startTarget(start, GAMES);
+try { if (target && sessionStorage.getItem('orbit.start') !== start) { sessionStorage.setItem('orbit.start', start); location.href = target; } } catch {}
 const labels = new Map();
 for (const [name, list] of SECTIONS) {
   const h = document.createElement('h2'), grid = document.createElement('div');
@@ -9,7 +13,7 @@ for (const [name, list] of SECTIONS) {
   grid.className = 'tiles';
   for (const [id] of list) {
     const g = GAMES.find((x) => x.id === id), a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('small');
-    a.className = 'tile';
+    a.className = 'tile' + (id === 'melodix' ? ' wide' : '');
     a.href = g.href;
     a.style.setProperty('--c', g.tint);
     a.innerHTML = `<svg viewBox="0 0 120 80" aria-hidden="true">${g.icon}</svg>`; // іконки лише з catalog.js
@@ -23,7 +27,7 @@ for (const [name, list] of SECTIONS) {
 $('lucky').onclick = () => { location.href = GAMES[Math.floor(Math.random() * GAMES.length)].href; };
 function draw() {
   $('stars').textContent = store.get('stars', 0);
-  for (const [g, s] of labels) { const b = store.get(g.best, 0); s.textContent = b ? `${b}${g.unit}` : ''; }
+  for (const [g, s] of labels) { const b = store.get(g.best, 0); s.textContent = g.id === 'melodix' ? 'Музичний квіз' : b ? `${b}${g.unit}` : ''; }
 }
 draw();
 addEventListener('pageshow', draw); // повернення кнопкою «назад» з кешу

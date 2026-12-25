@@ -6,8 +6,12 @@ const dot = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`
 const line = (d, w = 7, c = K) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 export const SECTIONS = [
+  ['Музика', [
+    ['melodix', 'Melodix', dot(60, 40, 34, K) + dot(60, 40, 23, '#37325f') + dot(60, 40, 12, R) + dot(60, 40, 3, C) + line('M100 8v30M100 8l12 5', 5) + dot(94, 40, 7, K)],
+    ['song', 'Вгадай пісню', line('M44 60V16l40-8v44', 7) + dot(35, 61, 11, K) + dot(75, 53, 11, K)],
+  ]],
   ['Спритність', [
-    ['orbit', 'Орбіта', `<circle cx="60" cy="40" r="33" fill="none" stroke="${K}" stroke-width="3"/>` + dot(60, 40, 18, S) + dot(84, 17, 8, C)],
+    ['orbit', 'Орбіта', `<circle cx="60" cy="40" r="33" fill="none" stroke="${K}" stroke-width="3"/>` + dot(60, 40, 18, R) + dot(84, 17, 8, C)],
     ['stack', 'Вежа', sq(30, 62, K, 60, 16, 0) + sq(34, 44, C, 52, 16, 0) + sq(38, 26, S, 46, 16, 0) + sq(56, 4, K, 44, 16, 0)],
     ['snake', 'Змійка', line('M18 64h36V40h32V18', 15) + dot(102, 58, 9, R)],
     ['flappy', 'Пташка', sq(78, 0, K, 22, 26) + sq(78, 58, K, 22, 24) + dot(42, 40, 17, C) + dot(48, 35, 4, K) + `<path d="M56 38l16 5-15 7z" fill="${R}"/>`],
@@ -42,4 +46,4 @@ export const SECTIONS = [
   ]],
 ];
 export const TINTS = ['#b79cff', '#ff8a75', S, L, M, '#ff8fc7'];
-export const GAMES = SECTIONS.flatMap(([, list]) => list).map(([id, title, icon, unit = ''], i) => ({ id, title, icon, unit, tint: TINTS[i % TINTS.length], href: id === 'orbit' ? 'orbit.html' : `game.html?g=${id}`, best: id === 'orbit' ? 'best' : 'best.' + id }));
+export const GAMES = SECTIONS.flatMap(([, list]) => list).map(([id, title, icon, unit = ''], i) => ({ id, title, icon, unit, tint: TINTS[i % TINTS.length], href: { orbit: 'orbit.html', melodix: '../Melodix/' }[id] ?? `game.html?g=${id}`, best: id === 'orbit' ? 'best' : 'best.' + id }));

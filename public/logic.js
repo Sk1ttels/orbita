@@ -125,3 +125,18 @@ export function shuffle(list, rng = Math.random) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+
+// startapp: g_<гра> або d_<base64url>: дуель Melodix (рядок 1: очки суперника, далі «виконавець\tназва»)
+export function startTarget(param, games) {
+  if (typeof param !== 'string') return null;
+  if (param.startsWith('g_')) return games.find((g) => g.id === param.slice(2))?.href ?? null;
+  if (!param.startsWith('d_')) return null;
+  try {
+    const raw = atob(param.slice(2).replace(/-/g, '+').replace(/_/g, '/'));
+    const [points, ...rows] = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))).split('\n');
+    const t = rows.map((r) => r.split('\t')).filter((r) => r.length === 2 && r[0] && r[1]);
+    if (!t.length || t.length > 10) return null;
+    const bytes = new TextEncoder().encode(JSON.stringify({ t, s: /^\d+$/.test(points) ? Number(points) : null }));
+    return '../Melodix/#duel=' + btoa(String.fromCharCode(...bytes));
+  } catch { return null; }
+}

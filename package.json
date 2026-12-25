@@ -3,5 +3,5 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },
-  "scripts": { "start": "node server.js", "tg": "node telegram.js", "test": "node --test" }
+  "scripts": { "start": "node server.js", "tg": "node telegram.js", "server": "node setup-server.js", "test": "node --test" }
 }

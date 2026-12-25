@@ -42,8 +42,9 @@ export function beep(freq, dur = 0.12, type = 'sine', to = freq, vol = 0.12) {
     o.stop(t + dur);
   } catch {}
 }
-export function shareText(bot, text) {
-  const url = bot ? `https://t.me/${bot}` : new URL('./', location.href).href;
+// startapp відкриває одразу потрібну гру, але працює лише з увімкненим Main Mini App (config.main)
+export function shareText({ bot, main } = {}, text, game) {
+  const url = bot ? `https://t.me/${bot}${main && game ? `?startapp=g_${game}` : ''}` : new URL('./', location.href).href;
   const link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
   if (inTg) tg.openTelegramLink(link); else window.open(link, '_blank', 'noopener');
 }

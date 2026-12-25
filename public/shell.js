@@ -1,11 +1,13 @@
 // Оболонка game.html?g=…: шапка, рахунок, результат. Сама гра в games/<id>.js
 import { $, store, haptic, beep, isMuted, toggleMute, backButton, goHome, shareText } from './common.js';
 import { GAMES } from './catalog.js';
+import { config as loadConfig, hasCloud, submit, fillTop } from './cloud.js';
 
-const IDS = GAMES.filter((g) => g.id !== 'orbit').map((g) => g.id);
+const IDS = GAMES.filter((g) => !['orbit', 'melodix'].includes(g.id)).map((g) => g.id);
 const id = new URLSearchParams(location.search).get('g');
 let config = {}, stop, timer, last;
-fetch('config.json').then((r) => r.json()).then((c) => { config = c; }).catch(() => {});
+loadConfig.then((c) => { config = c; });
+hasCloud().then((on) => { $('top').hidden = !on; });
 
 // Свайпи й стрілки; спрацьовує одразу під час руху пальця.
 function onSwipe(el, fn, repeat = false) {
@@ -51,12 +53,13 @@ function run(game) {
     swipe: (fn, repeat) => onSwipe($('stage'), fn, repeat),
     score: (text) => { $('score').textContent = text; },
     // score: null означає програш без результату (сапер)
-    finish({ title, score, stars = 0, again = 'Ще раз' }) {
+    finish({ title, score, stars = 0, again = 'Ще раз', link }) {
       if (done) return;
       done = true;
       const key = 'best.' + id, old = store.get(key, null);
       const record = score !== null && score > 0 && (old === null || (game.lower ? score < old : score > old));
       if (record) store.set(key, score);
+      if (score) submit(id, score);
       const best = record ? score : old;
       if (stars) store.set('stars', store.get('stars', 0) + stars);
       drawBank();
@@ -70,6 +73,8 @@ function run(game) {
         $('best').textContent = record ? 'Новий рекорд!' : best === null ? '' : `Твій рекорд: ${game.show(best)}`;
         $('earned').textContent = stars ? `+${stars} ★ у скарбничку` : '';
         $('share').hidden = best === null;
+        $('extra').hidden = !link;
+        if (link) { $('extra').textContent = link.text; $('extra').onclick = () => { location.href = link.href; }; }
         $('result').hidden = false;
       }, 700);
     },
@@ -87,7 +92,9 @@ else {
     $('hint').textContent = game.hint;
     $('again').onclick = () => run(game);
     $('restart').onclick = () => { game.reset?.(store); run(game); };
-    $('share').onclick = () => shareText(config.bot, `${game.title}, мій рекорд: ${game.show(last)}. Поб’єш?`);
+    $('share').onclick = () => shareText(config, `${game.title}, мій рекорд: ${game.show(last)}. Поб’єш?`, id);
+    $('top').onclick = () => { $('tops').hidden = false; fillTop($('tlist'), id, game.show); };
+    $('tback').onclick = () => { $('tops').hidden = true; };
     run(game);
   }).catch(() => { $('hint').textContent = 'Не вдалося завантажити гру. Перевір інтернет і відкрий її ще раз.'; });
 }

@@ -1,6 +1,7 @@
 import { Game, W } from './engine.js';
 
 import { $, tg, inTg, store, haptic, beep, isMuted, toggleMute, backButton, goHome, shareText } from './common.js';
+import * as cloud from './cloud.js';
 
 backButton(true);
 const canvas = $('c'), ctx = canvas.getContext('2d');
@@ -75,13 +76,18 @@ async function api(path, body) {
   return r.json();
 }
 function submit(score) {
-  if (inTg && score > 0 && !config.static) pending = api('api/score', { initData: tg.initData, score }).catch(() => {});
+  if (config.static) cloud.submit('orbit', score);
+  else if (inTg && score > 0) pending = api('api/score', { initData: tg.initData, score }).catch(() => {});
 }
-// Спільні рекорди показуємо, лише якщо є сервер. На GitHub Pages його немає: беремо config.json.
+// Локально рекорди тримає server.js, на GitHub Pages: функція Supabase (cloud.js), якщо її під’єднано.
+const showTop = () => document.querySelectorAll('[data-act=top]').forEach((b) => { b.hidden = false; });
 api('api/config').then((c) => {
   config = c;
-  document.querySelectorAll('[data-act=top]').forEach((b) => { b.hidden = false; });
-}).catch(() => api('config.json').then((c) => { config = { ...c, static: true }; })).catch(() => {});
+  showTop();
+}).catch(async () => {
+  config = { ...await cloud.config, static: true };
+  if (await cloud.hasCloud()) showTop();
+});
 
 // --- екрани ---
 let back = 'menu';
@@ -90,6 +96,7 @@ function openTop() {
   const body = $('pbody');
   body.textContent = 'Завантажую…';
   show('panel');
+  if (config.static) return void cloud.fillTop(body, 'orbit');
   pending.then(() => api('api/top')).then((list) => {
     body.textContent = list.length ? '' : 'Поки порожньо. Стань першим!';
     const me = tg?.initDataUnsafe?.user?.id;
@@ -134,7 +141,7 @@ function openSkins() {
   $('pbody').replaceChildren(grid);
   show('panel');
 }
-const share = () => shareText(config.bot, `Мій рекорд в «Орбіті»: ${best}. Поб’єш?`);
+const share = () => shareText(config, `Мій рекорд в «Орбіті»: ${best}. Поб’єш?`, 'orbit');
 const acts = {
   play() { newGame(); playing = true; hud(); show(null); },
   home: goHome, skins: openSkins, top: openTop, share,

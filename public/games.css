@@ -108,3 +108,17 @@ body.game{display:flex;flex-direction:column;padding:calc(var(--top) - 6px) 16px
 .blocks{display:grid;gap:10px;justify-items:center;width:100%}
 .ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
 .ctl button{padding:0}.ctl svg{width:28px;height:28px;display:block;margin:auto}
+/* Музика */
+.tile.wide{grid-column:span 2}
+.song{width:100%;display:grid;gap:16px;justify-items:center}
+.song .timebar{width:100%}
+.disc{width:min(170px,30cqh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ff6f59 0 17%,#17152e 18% 21%,#37325f 22% 46%,#2d274f 47% 58%,#37325f 59%) center/cover}
+.disc.spin{animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.songs{display:grid;gap:9px;width:100%}
+.songs button{min-height:52px;padding:8px 14px;font-size:16px;line-height:1.25}
+.songs .good{background:#c4f25a;color:var(--ink)}.songs .bad{background:#ff6f59;color:var(--ink)}
+#tops{z-index:6;background:var(--ink)}
+#tlist{width:min(360px,100%);overflow-y:auto;min-height:80px}
+#tops .actions button{grid-column:1/-1}
+@media (prefers-reduced-motion:reduce){.disc.spin{animation:none}}
