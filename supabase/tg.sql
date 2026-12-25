@@ -10,7 +10,8 @@ create table if not exists public.tg_scores (
 create table if not exists public.tg_users (
   user_id bigint primary key,
   notify boolean not null default false,
-  last_sent date
+  last_sent date,
+  flair text not null default ''
 );
 alter table public.tg_scores enable row level security;
 alter table public.tg_users enable row level security;
@@ -25,10 +26,10 @@ returns int language sql set search_path = '' as $$
   returning score $$;
 
 create or replace function public.tg_top(p_game text, p_user bigint, p_lower boolean)
-returns table (place bigint, name text, score int, me boolean) language sql stable set search_path = '' as $$
+returns table (place bigint, name text, score int, me boolean, flair text) language sql stable set search_path = '' as $$
   with r as (
-    select row_number() over (order by case when p_lower then s.score else -s.score end, s.updated_at) as place, s.name, s.score, s.user_id = p_user as me
-    from public.tg_scores s where s.game = p_game)
+    select row_number() over (order by case when p_lower then s.score else -s.score end, s.updated_at) as place, s.name, s.score, s.user_id = p_user as me, coalesce(u.flair, '') as flair
+    from public.tg_scores s left join public.tg_users u using (user_id) where s.game = p_game)
   select * from r where r.place <= 20 or r.me order by r.place $$;
 
 create or replace function public.tg_champions(p_lower text[])
@@ -41,6 +42,11 @@ returns void language sql set search_path = '' as $$
   insert into public.tg_users (user_id, notify) values (p_user, p_on)
   on conflict (user_id) do update set notify = excluded.notify $$;
 
+create or replace function public.tg_flair(p_user bigint, p_flair text)
+returns void language sql set search_path = '' as $$
+  insert into public.tg_users (user_id, flair) values (p_user, p_flair)
+  on conflict (user_id) do update set flair = excluded.flair $$;
+
 -- бере тих, кому сьогодні ще не писали, і одразу позначає, щоб не надіслати двічі
 create or replace function public.tg_due(p_limit int)
 returns setof bigint language sql set search_path = '' as $$
@@ -49,9 +55,9 @@ returns setof bigint language sql set search_path = '' as $$
   returning user_id $$;
 
 revoke execute on function public.tg_submit(bigint, text, text, int, boolean), public.tg_top(text, bigint, boolean),
-  public.tg_champions(text[]), public.tg_notify(bigint, boolean), public.tg_due(int) from public, anon, authenticated;
+  public.tg_champions(text[]), public.tg_notify(bigint, boolean), public.tg_flair(bigint, text), public.tg_due(int) from public, anon, authenticated;
 grant execute on function public.tg_submit(bigint, text, text, int, boolean), public.tg_top(text, bigint, boolean),
-  public.tg_champions(text[]), public.tg_notify(bigint, boolean), public.tg_due(int) to service_role;
+  public.tg_champions(text[]), public.tg_notify(bigint, boolean), public.tg_flair(bigint, text), public.tg_due(int) to service_role;
 
 -- щодня о 18:00 за Києвом узимку (19:00 влітку); 10 запусків по 500 людей
 create extension if not exists pg_cron;

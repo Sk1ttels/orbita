@@ -28,11 +28,11 @@ export default {
         if (b.y < -15) { n++; show(); beep(660, 0.3, 'sine', 990); haptic('success'); serve(-1); }
         if (b.y > s.H + 15) {
           lives--; show(); haptic('error'); beep(200, 0.3, 'sawtooth', 70, 0.08);
-          if (lives) serve(1); else { done = true; finish({ title: 'Бот переміг', score: n, stars: n }); }
+          if (lives) serve(1); else { done = true; finish({ title: 'Бот переміг', score: n, stars: n, revive: { fn() { done = false; lives = 1; show(); serve(-1); } } }); }
         }
       },
       draw() {
-        for (let x = 8; x < W; x += 26) s.box(x, s.H / 2 - 2, 14, 4, '#4a4378', 2);
+        for (let x = 8; x < W; x += 26) s.box(x, s.H / 2 - 2, 14, 4, '#ffffff33', 2);
         s.box(bx - PW / 2, 28, PW, 12, CORAL, 6); s.box(px - PW / 2, s.H - 48, PW, 12, CREAM, 6);
         if (!done) s.disc(b.x, b.y, 8, SUN);
       },

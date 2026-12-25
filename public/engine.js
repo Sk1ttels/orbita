@@ -124,6 +124,14 @@ export class Game {
     this.emit('capture', { pl, gain, jumped, combo: this.combo });
   }
 
+  // друге життя: назад на орбіту останньої планети
+  revive() {
+    const pl = this.planets[this.cur];
+    this.over = false;
+    this.combo = 1;
+    Object.assign(this.p, { flying: false, ang: Math.PI / 2, rad: pl.R, lap: 0, time: 0, x: pl.x, y: pl.y + pl.R });
+  }
+
   die(reason) {
     this.over = true;
     this.emit('die', { reason, x: this.p.x, y: this.p.y });

@@ -1,5 +1,6 @@
 import { $, tg, store, haptic, backButton } from './common.js';
 import { startTarget } from './logic.js';
+import { bank, collected, flair, readFlair } from './shop.js';
 import { rewardButton } from './rewards.js';
 import { SECTIONS, GAMES } from './catalog.js';
 
@@ -27,11 +28,15 @@ for (const [name, list] of SECTIONS) {
 }
 $('lucky').onclick = () => { location.href = GAMES[Math.floor(Math.random() * GAMES.length)].href; };
 function draw() {
-  $('stars').textContent = store.get('stars', 0);
+  $('stars').textContent = bank();
+  const [n, all] = collected(), f = readFlair(flair());
+  document.querySelector('#shop small').textContent = `зібрано ${n} з ${all}`;
+  $('flair').textContent = [f.badge, f.title].filter(Boolean).join(' ');
+  document.querySelector('h1').classList.toggle('gold', f.gold);
   for (const [g, s] of labels) { const b = store.get(g.best, 0); s.textContent = g.id === 'melodix' ? 'Музичний квіз' : b ? `${b}${g.unit}` : ''; }
 }
 draw();
 const onPaid = () => { draw(); haptic('success'); };
-rewardButton($('reward'), { label: () => '+10 ★ за перегляд реклами', amount: () => 10, onPaid }).show();
-rewardButton($('partner'), { label: () => '+5 ★ за перехід на сайт партнера', amount: () => 5, onPaid, pop: true }).show();
+rewardButton($('reward'), { label: () => '+10 ✦ за перегляд реклами', amount: () => 10, onPaid }).show();
+rewardButton($('partner'), { label: () => '+5 ✦ за перехід на сайт партнера', amount: () => 5, onPaid, pop: true }).show();
 addEventListener('pageshow', draw); // повернення кнопкою «назад» з кешу

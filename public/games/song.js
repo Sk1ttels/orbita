@@ -13,7 +13,7 @@ const jsonp = (url) => new Promise((ok, no) => {
 });
 export default {
   title: 'Вгадай пісню', hint: 'Уривок і 4 варіанти. На все 60 секунд, помилка забирає 3 с.', show: String,
-  start({ root, score, finish, beep, haptic }) {
+  start({ root, score, finish, beep, haptic, power }) {
     const c = clock(), audio = new Audio(), box = el('div', 'song', root), bar = el('div', 'timebar', box), fill = el('i', '', bar), art = el('div', 'disc', box), note = el('div', 'note', box), opts = el('div', 'songs', box);
     let left = 60, n = 0, live = false, over = false, gone = false, tick, all = [], queue = [];
     score(0);
@@ -35,17 +35,20 @@ export default {
       begin.disabled = true; say('Завантажую пісні…');
       try { await ready; } catch { if (!gone) { say('Не вдалося завантажити пісні. Натисни «Спочатку».'); begin.remove(); } return; }
       if (gone) return;
+      run(); next();
+    };
+    function run() {
       tick = setInterval(() => {
         if (!live) return;
         left -= 0.1; fill.style.transform = `scaleX(${Math.max(0, left / 60)})`;
         if (left <= 0) end();
       }, 100);
-      next();
-    };
+    }
     function end() {
       if (over) return;
       over = true; live = false; clearInterval(tick); audio.pause();
-      finish({ title: queue.length ? 'Час вийшов' : 'Усі пісні зіграно', score: n, stars: n, link: { text: 'Більше пісень у Melodix', href: '../Melodix/' } });
+      finish({ title: queue.length ? 'Час вийшов' : 'Усі пісні зіграно', score: n, stars: n, link: { text: 'Більше пісень у Melodix', href: '../Melodix/' },
+        revive: queue.length ? { label: '⏱ Ще 15 секунд', cost: 10, fn() { over = false; left = 15; run(); next(); } } : null });
     }
     function next() {
       if (gone || over) return;
@@ -73,6 +76,12 @@ export default {
       });
       opts.replaceChildren(...buttons);
       live = true;
+      power({ label: '💡 Прибрати 2', cost: 10, use() {
+        const wrong = buttons.filter((b) => !b.disabled && b.textContent !== name(q.s));
+        if (!live || wrong.length < 3) return false;
+        shuffle(wrong).slice(0, 2).forEach((b) => { b.disabled = true; b.style.opacity = 0.3; });
+        return true;
+      } });
     }
     return () => { gone = true; live = false; clearInterval(tick); c.stop(); audio.onerror = null; audio.pause(); audio.removeAttribute('src'); };
   },

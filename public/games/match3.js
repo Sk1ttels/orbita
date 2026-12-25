@@ -1,11 +1,13 @@
 import { matches, swapped, adjacent, findMove, newGems, collapse } from '../logic2.js';
 import { el, clock } from '../kit.js';
-const N = 7, GEMS = ['🍓', '🍋', '🥝', '🍇', '🥥', '🌸'];
+import { current } from '../shop.js';
+const N = 7;
 export default {
-  title: 'Три в ряд', hint: 'Міняй сусідні фрукти місцями: тапом або свайпом. Маєш 25 ходів.', show: String,
+  title: 'Три в ряд', hint: 'Міняй сусідні фішки місцями: тапом або свайпом. Маєш 25 ходів.', show: String,
   start({ root, score, finish, beep, haptic }) {
     const c = clock(), grid = el('div', 'board grid gems', root);
     grid.style.gridTemplate = `repeat(${N},minmax(0,1fr))/repeat(${N},minmax(0,1fr))`;
+    const GEMS = current('gems').look;
     let b = newGems(N, 6), sel = -1, busy = false, points = 0, moves = 25, from = null;
     const show = () => score(`Ходи: ${moves}   ${points}`);
     const els = b.map((_, i) => {
@@ -39,7 +41,7 @@ export default {
         await c.wait(230);
         hit = matches(b, N);
       }
-      if (!moves) return finish({ title: 'Ходи закінчились', score: points, stars: Math.floor(points / 250) });
+      if (!moves) return finish({ title: 'Ходи закінчились', score: points, stars: Math.floor(points / 250), revive: { label: '🔁 Ще 5 ходів', fn() { moves = 5; busy = false; if (!findMove(b, N)) b = newGems(N, 6); draw(); show(); } } });
       if (!findMove(b, N)) { b = newGems(N, 6); draw(new Set(b.keys())); }
       busy = false;
     }

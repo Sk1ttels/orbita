@@ -3,7 +3,7 @@ const COLORS = { 2: '#fff1d6', 4: '#ffe0a3', 8: '#ffc145', 16: '#ff9f5a', 32: '#
 export default {
   title: '2048', hint: 'Свайпай і складай однакові числа.', show: String,
   reset: (store) => store.set('save.2048', null),
-  start({ root, swipe, score, finish, beep, haptic, store }) {
+  start({ root, swipe, score, finish, beep, haptic, store, power }) {
     const saved = store.get('save.2048', null);
     let tiles = saved?.tiles ?? addTile(addTile([])), points = saved?.points ?? 0, won = saved?.won ?? false, over = false;
     const board = document.createElement('div');
@@ -25,10 +25,21 @@ export default {
       score(points);
     }
     draw();
+    let before = null;
+    const keep = () => store.set('save.2048', { tiles, points, won });
+    function undo() {
+      if (!before) return false;
+      ({ tiles, points } = before); before = null; over = false;
+      for (const [id, e] of els) if (!tiles.some((t) => t.id === id)) { e.remove(); els.delete(id); }
+      draw(); keep();
+      return true;
+    }
+    power({ label: '↩️ Назад', cost: 8, use: undo });
     return swipe((dir) => {
       if (over) return;
       const m = slide(tiles, dir);
       if (!m.moved) return;
+      before = { tiles, points };
       points += m.gained;
       for (const t of m.gone) { const el = els.get(t.id); els.delete(t.id); place(el, t); setTimeout(() => el.remove(), 120); }
       tiles = addTile(m.tiles);
@@ -36,8 +47,8 @@ export default {
       if (m.gained) { beep(200 + 60 * Math.log2(m.gained), 0.14, 'triangle'); haptic('light'); }
       if (!won && tiles.some((t) => t.v >= 2048)) { won = true; haptic('success'); beep(523, 0.5, 'sine', 1047); }
       over = stuck(tiles);
-      store.set('save.2048', over ? null : { tiles, points, won });
-      if (over) { haptic('error'); finish({ title: won ? '2048 зібрано!' : 'Ходів більше немає', score: points, stars: Math.floor(points / 400) }); }
+      if (over) store.set('save.2048', null); else keep();
+      if (over) { haptic('error'); finish({ title: won ? '2048 зібрано!' : 'Ходів більше немає', score: points, stars: Math.floor(points / 400), revive: { label: '↩️ Крок назад', cost: 8, fn: undo } }); }
     });
   },
 };

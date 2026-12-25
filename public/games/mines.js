@@ -1,8 +1,9 @@
 import { Mines } from '../logic.js';
+import { pick } from '../kit.js';
 const NUM = ['', '#8fc7ff', '#c4f25a', '#ff8a75', '#c9b3ff', '#ffc145', '#4fd8d0', '#ff5fb0', '#fff1d6'];
 export default {
   title: 'Сапер', hint: 'Відкрий усі клітинки без мін. Довгий тап ставить прапорець.', lower: true, show: (n) => `${n} с`,
-  start({ root, score, finish, beep, haptic }) {
+  start({ root, score, finish, beep, haptic, power }) {
     const g = new Mines(), box = document.createElement('div'), grid = document.createElement('div'), mode = document.createElement('button');
     box.className = 'minebox'; grid.className = 'mines'; mode.className = 'mode';
     let flagging = false, t0 = 0, hold;
@@ -43,6 +44,13 @@ export default {
     }
     const tick = setInterval(status, 500);
     label(); draw();
+    power({ label: '💡 Безпечна', cost: 10, use() {
+      const free = g.cells.map((q, i) => i).filter((i) => !g.cells[i].open && !g.cells[i].flag && !g.cells[i].mine);
+      if (g.over || !free.length) return false;
+      const edge = free.filter((i) => g.near(i).some((j) => g.cells[j].open));
+      act(pick(edge.length ? edge : free), false);
+      return true;
+    } });
     box.append(grid, mode);
     root.append(box);
     return () => { clearInterval(tick); clearTimeout(hold); };

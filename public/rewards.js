@@ -1,5 +1,6 @@
 // Реклама за бажанням гравця (Monetag: Rewarded Interstitial і Rewarded Popup). Лише в Telegram і лише після натискання.
 import { inTg, store } from './common.js';
+import { earn } from './shop.js';
 const ZONE = '12569647', DAILY = 10;
 const today = () => new Date().toLocaleDateString('sv');
 const used = () => { const a = store.get('ads', null); return a?.day === today() ? a.n : 0; };
@@ -20,7 +21,7 @@ function sdk() {
 // Той самий ymid у preload і показі: тоді Monetag використає вже завантажену рекламу
 const preload = () => sdk().then((show) => show({ type: 'preload', ymid, timeout: 10 })).catch(() => {});
 
-// Показує кнопку, коли реклама доступна. amount() каже, скільки зірок дати, onPaid(n) викликається після нарахування.
+// Показує кнопку, коли реклама доступна. amount() каже, скільки іскор дати, onPaid(n) викликається після нарахування.
 export function rewardButton(button, { label, amount, onPaid, pop = false }) {
   let busy = false;
   const idle = () => { button.textContent = label(); button.disabled = false; };
@@ -38,7 +39,7 @@ export function rewardButton(button, { label, amount, onPaid, pop = false }) {
     if (!pop) { ymid = newId(); preload(); }
     if (!paid) { button.textContent = 'Цього разу не зараховано'; setTimeout(idle, 2500); return; }
     store.set('ads', { day: today(), n: used() + 1 });
-    store.set('stars', store.get('stars', 0) + n);
+    earn(n);
     if (used() >= DAILY) button.hidden = true; else idle();
     onPaid(n);
   };

@@ -12,6 +12,9 @@ export const RULES = {
   pairs: ['Пари', 1, 8, 1000, ' ходів'], simon: ['Мелодія', 0, 1, 300], reaction: ['Реакція', 1, 90, 5000, ' мс'],
   colors: ['Кольори', 0, 1, 200], math: ['Рахуй', 0, 1, 200], pong: ['Понг', 0, 1, 1000], ttt: ['Хрестики', 0, 1, 1000], four: ['Чотири в ряд', 0, 1, 1000],
 };
+// значок, титул і золоте ім’я з Крамниці; невідоме відкидаємо
+export const FLAIR = /^(badge[1-4]|title[1-3]|legend)$/;
+const cleanFlair = (v) => [...new Set(String(v).slice(0, 100).split('|'))].filter((i) => FLAIR.test(i)).slice(0, 3).join('|');
 const enc = new TextEncoder();
 async function hmac(key, text) {
   const k = await crypto.subtle.importKey('raw', typeof key === 'string' ? enc.encode(key) : key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -52,7 +55,7 @@ async function bot(update, { rpc, tg }) {
   // у групах мовчимо: кнопки web_app працюють лише в особистому чаті
   if (!m?.text || m.chat.type !== 'private') return;
   const cmd = m.text.split(/[\s@]/)[0], say = (text, extra = {}) => tg('sendMessage', { chat_id: m.chat.id, text, ...extra });
-  if (cmd === '/start' || cmd === '/play') return say('🎮 Ігротека: 27 міні-ігор і музичний квіз Melodix.\n\nЗбирай зірки, бий рекорди й кидай виклик друзям.', { reply_markup: { inline_keyboard: [...play, bell(false)] } });
+  if (cmd === '/start' || cmd === '/play') return say('🎮 Ігротека: 27 міні-ігор і музичний квіз Melodix.\n\nЗбирай іскри ✦, бий рекорди й кидай виклик друзям.', { reply_markup: { inline_keyboard: [...play, bell(false)] } });
   if (cmd === '/top') {
     const list = (await rpc('tg_champions', { p_lower: Object.keys(RULES).filter((k) => RULES[k][1]) })).filter((r) => RULES[r.game]);
     return say(list.length ? '🏆 Чемпіони\n\n' + list.map((r) => `${RULES[r.game][0]}: ${r.name}, ${r.score}${RULES[r.game][4] ?? ''}`).join('\n') : 'Рекордів ще немає. Стань першим!');
@@ -95,9 +98,12 @@ export async function handle(req, { env, rpc, tg, pause = (ms) => new Promise((r
   }
   const rule = Object.hasOwn(RULES, body?.game) ? RULES[body.game] : null, user = await verify(body?.initData, env.token);
   if (!user) return json({ error: 'auth' }, 401);
+  const wear = () => rpc('tg_flair', { p_user: user.id, p_flair: cleanFlair(body.flair) });
+  if (path === 'flair') { await wear(); return json({ ok: true }); }
   if (!rule) return json({ error: 'game' }, 400);
   if (path === 'score') {
     if (!Number.isInteger(body.score) || body.score < rule[2] || body.score > rule[3]) return json({ error: 'score' }, 400);
+    if (typeof body.flair === 'string') await wear();
     const name = [user.first_name, user.last_name].filter(Boolean).join(' ').slice(0, 40) || 'Гравець';
     return json({ best: await rpc('tg_submit', { p_user: user.id, p_name: name, p_game: String(body.game), p_score: body.score, p_lower: Boolean(rule[1]) }) });
   }

@@ -39,7 +39,7 @@ export default {
         }
         if (b.y > s.H + 20) {
           lives--; show(); haptic('error'); beep(200, 0.3, 'sawtooth', 70, 0.08);
-          if (lives) reset(); else { done = true; finish({ title: 'М’ячі закінчились', score: n, stars: Math.floor(n / 12) }); }
+          if (lives) reset(); else { done = true; finish({ title: 'М’ячі закінчились', score: n, stars: Math.floor(n / 12), revive: { fn() { done = false; lives = 1; show(); reset(); } } }); }
         }
       },
       draw() {

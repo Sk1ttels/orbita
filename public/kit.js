@@ -1,6 +1,7 @@
 // Спільні інструменти ігор: полотно 400×H з фіксованим кроком, таймери, елементи.
 export const W = 400;
-export const INK = '#17152e', CREAM = '#fff1d6', SUN = '#ffc145', CORAL = '#ff6f59', MINT = '#4fd8d0', LIME = '#c4f25a', LILAC = '#b79cff', PINK = '#ff5fb0';
+const T = globalThis.THEME ?? { ink: '#17152e', well: '#262145', cream: '#fff1d6', sun: '#ffc145', hue: 246 };
+export const INK = T.ink, CREAM = T.cream, WELL = T.well, HUE = T.hue, SUN = '#ffc145', CORAL = '#ff6f59', MINT = '#4fd8d0', LIME = '#c4f25a', LILAC = '#b79cff', PINK = '#ff5fb0';
 export const COLORS = [CORAL, SUN, LIME, MINT, LILAC, PINK, CREAM];
 export const rand = (a, b) => a + Math.random() * (b - a);
 export const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -58,7 +59,7 @@ export function stage(root) {
       last = now;
       for (; acc >= 1 / 120; acc -= 1 / 120) { s.t += 1 / 120; g.update(1 / 120); }
       ctx.setTransform(k, 0, 0, k, 0, 0);
-      ctx.fillStyle = g.bg ?? '#262145';
+      ctx.fillStyle = g.bg ?? WELL;
       ctx.fillRect(0, 0, W, s.H);
       g.draw();
     };
@@ -87,14 +88,16 @@ export function quiz({ root, score, finish, beep, haptic }, make, seconds, div) 
     }
     ask();
   }
-  const tick = setInterval(() => {
+  let tick;
+  const run = () => { last = Date.now(); tick = setInterval(step, 100); };
+  const step = () => {
     const now = Date.now();
     left -= Math.min(1, (now - last) / 1000); last = now;
     fill.style.transform = `scaleX(${clamp(left / seconds, 0, 1)})`;
     if (left > 0) return;
     over = true; clearInterval(tick);
-    finish({ title: 'Час вийшов', score: n, stars: Math.floor(n / div) });
-  }, 100);
-  ask();
+    finish({ title: 'Час вийшов', score: n, stars: Math.floor(n / div), revive: { label: '⏱ Ще 15 секунд', cost: 10, fn() { over = false; left = 15; ask(); run(); } } });
+  };
+  ask(); run();
   return () => clearInterval(tick);
 }

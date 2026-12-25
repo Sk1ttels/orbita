@@ -1,4 +1,5 @@
 import { dropBlock } from '../logic.js';
+import { HUE } from '../kit.js';
 const W = 400, H = 34;
 export default {
   title: 'Вежа', hint: 'Тапни, коли блок стане рівно над вежею.', show: String,
@@ -26,7 +27,7 @@ export default {
         done = true;
         bits.push({ x: mv.x, w: mv.w, y: i * H, v: 0, i });
         beep(180, 0.45, 'sawtooth', 45, 0.09); haptic('error');
-        return finish({ title: 'Повз!', score: i - 1, stars: Math.floor((i - 1) / 4) });
+        return finish({ title: 'Повз!', score: i - 1, stars: Math.floor((i - 1) / 4), revive: { fn() { done = false; bits.length = 0; mv = { x: -mv.w / 2, w: mv.w, v: Math.abs(mv.v) }; } } });
       }
       if (r.perfect) {
         streak++; flash = 1;
@@ -59,7 +60,7 @@ export default {
       const goal = Math.max(0, tower.length * H - (h / s) * 0.55);
       cam += (goal - cam) * Math.min(1, dt * 6);
       flash = Math.max(0, flash - dt * 3);
-      ctx.fillStyle = `hsl(${246 + tower.length * 2} 37% 17%)`;
+      ctx.fillStyle = `hsl(${HUE + tower.length * 2} 37% 17%)`;
       ctx.fillRect(0, 0, w, h);
       block(tower[0].x, -200, tower[0].w, color(0));
       ctx.fillStyle = color(0); ctx.fillRect(tower[0].x * s, h - (40 - cam) * s, tower[0].w * s, 40 * s);

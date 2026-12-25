@@ -31,7 +31,7 @@ export default {
     function tick() {
       left--; show();
       if (left > 0) return c.later(tick, 1000);
-      over = true; holes.forEach(hide); finish({ title: 'Час вийшов', score: n, stars: Math.floor(n / 7) });
+      over = true; holes.forEach(hide); finish({ title: 'Час вийшов', score: n, stars: Math.floor(n / 7), revive: { label: '⏱ Ще 15 секунд', cost: 10, fn() { over = false; left = 15; show(); c.stop(); c.later(pop, 300); c.later(tick, 1000); } } });
     }
     show(); c.later(pop, 400); c.later(tick, 1000);
     return () => c.stop();

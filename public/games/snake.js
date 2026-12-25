@@ -1,9 +1,12 @@
 import { Snake } from '../logic.js';
+import { WELL } from '../kit.js';
+import { current } from '../shop.js';
 export default {
   title: 'Змійка', hint: 'Свайпай, щоб повертати. Не врізайся.', show: String,
   start({ root, swipe, score, finish, beep, haptic }) {
     const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), g = new Snake(15);
     root.append(cv);
+    const skin = current('snake').look;
     let size, u, raf, acc = 0, last = performance.now(), begun = false, done = false;
     function fit() {
       const d = Math.min(devicePixelRatio || 1, 2);
@@ -30,13 +33,13 @@ export default {
         if (e === 'die' || e === 'win') {
           done = true;
           if (e === 'die') { beep(200, 0.4, 'sawtooth', 50, 0.09); haptic('error'); }
-          finish({ title: e === 'win' ? 'Поле заповнено!' : 'Змійка врізалась', score: g.eaten, stars: Math.floor(g.eaten / 3) });
+          finish({ title: e === 'win' ? 'Поле заповнено!' : 'Змійка врізалась', score: g.eaten, stars: Math.floor(g.eaten / 3), revive: e === 'die' ? { fn() { g.revive(); done = begun = false; acc = 0; } } : null });
         }
       }
       const k = done ? 1 : begun ? acc / wait : 1;
-      ctx.fillStyle = '#262145';
+      ctx.fillStyle = WELL;
       ctx.fillRect(0, 0, size, size);
-      ctx.fillStyle = '#2d274f';
+      ctx.fillStyle = '#ffffff0a';
       for (let y = 0; y < g.n; y++) for (let x = y % 2; x < g.n; x += 2) ctx.fillRect(x * u, y * u, u, u);
       if (g.food) {
         const [fx, fy] = mid(g.food);
@@ -46,7 +49,7 @@ export default {
         ctx.beginPath(); ctx.ellipse(fx + u * 0.12, fy - u * 0.36, u * 0.17, u * 0.08, -0.6, 0, 7); ctx.fill();
       }
       const b = g.body, head = mid(mix(b[1], b[0], k));
-      ctx.strokeStyle = done && g.dead ? '#8f8a6a' : '#c4f25a';
+      ctx.strokeStyle = done && g.dead ? '#8f8a6a' : skin === 'rainbow' ? `hsl(${(now / 12) % 360} 90% 68%)` : skin;
       ctx.lineWidth = u * 0.72; ctx.lineCap = ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.moveTo(...head);
       for (const s of b.slice(1)) ctx.lineTo(...mid(s));

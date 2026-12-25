@@ -32,3 +32,8 @@
 `npm run server` один раз розгортає `supabase/` у проєкті Melodix і записує адресу в `public/config.json`.
 Після цього не запускай `npm run tg`: локальний бот і вебхук не працюють одночасно.
 `public/config.json` → `"main": true` вмикає прямі посилання на гру й дуель (потрібен Main Mini App у @BotFather).
+
+## Крамниця
+
+Товари й ціни в `public/shop.js`, кольори тем у `public/theme.js`. Іскри ✦ зберігаються під старим ключем `orbit.stars`
+(його ж використовує Melodix). Нові значки чи титули додай і в `FLAIR` у `supabase/functions/tg/handler.js`.

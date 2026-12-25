@@ -1,4 +1,4 @@
-// Спільне для всіх ігор: збереження, зірки, звук, вібрація, кнопка «назад» у Telegram.
+// Спільне для всіх ігор: збереження, звук, вібрація, кнопка «назад» у Telegram.
 export const $ = (id) => document.getElementById(id);
 export const tg = window.Telegram?.WebApp;
 export const inTg = Boolean(tg?.initData);
@@ -9,7 +9,7 @@ export const store = {
 if (tg) {
   tg.ready();
   tg.expand();
-  if (tg.isVersionAtLeast('6.1')) { tg.setHeaderColor('#17152e'); tg.setBackgroundColor('#17152e'); }
+  if (tg.isVersionAtLeast('6.1')) { const { ink } = globalThis.THEME ?? { ink: '#17152e' }; tg.setHeaderColor(ink); tg.setBackgroundColor(ink); }
   if (tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes();
 }
 export const goHome = () => { location.href = './'; };

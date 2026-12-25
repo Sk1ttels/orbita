@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Гра</title>
+<script src="theme.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <script type="module" src="shell.js"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="games.css">
 </head>
 <body class="game">
-<header><button class="home">‹ Ігри</button><span class="coins"><i>★</i> <span id="stars">0</span></span><button id="mute"></button></header>
+<header><button class="home">‹ Ігри</button><span class="coins"><i>✦</i> <span id="stars">0</span></span><button id="mute"></button></header>
 <div class="headline"><h1 id="title"></h1><output id="score"></output></div>
 <main id="stage"><div id="root"></div></main>
-<footer><p id="hint"></p><button id="restart">Спочатку</button></footer>
+<footer><p id="hint"></p><button id="power" hidden></button><button id="restart">Спочатку</button></footer>
 <section id="result" class="screen" hidden>
   <h2 id="rtitle"></h2>
   <div id="final"></div>
@@ -21,10 +22,12 @@
   <p id="earned"></p>
   <div class="actions">
     <button id="again" class="main">Ще раз</button>
+    <button id="life" hidden></button>
+    <button id="adlife" hidden></button>
     <button id="reward" hidden></button>
     <button id="extra" hidden></button>
-    <button id="share">Кинути виклик</button>
     <button id="top" hidden>Рекорди всіх гравців</button>
+    <button id="share">Кинути виклик</button>
     <button class="home">Інша гра</button>
   </div>
 </section>

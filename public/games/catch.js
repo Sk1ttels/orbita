@@ -8,7 +8,7 @@ export default {
     show();
     function hurt() {
       lives--; show(); haptic('error'); beep(180, 0.25, 'sawtooth', 70, 0.08);
-      if (!lives) { done = true; finish({ title: 'Кошик упав', score: n, stars: Math.floor(n / 10) }); }
+      if (!lives) { done = true; finish({ title: 'Кошик упав', score: n, stars: Math.floor(n / 10), revive: { fn() { done = false; lives = 1; items = []; show(); } } }); }
     }
     return s.run({
       down(p) { x = clamp(p, 42, W - 42); }, move(p) { x = clamp(p, 42, W - 42); },

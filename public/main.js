@@ -2,20 +2,14 @@ import { Game, W } from './engine.js';
 
 import { $, tg, inTg, store, haptic, beep, isMuted, toggleMute, backButton, goHome, shareText } from './common.js';
 import * as cloud from './cloud.js';
+import * as shop from './shop.js';
 
 backButton(true);
 const canvas = $('c'), ctx = canvas.getContext('2d');
 
-const SKINS = [
-  { name: 'Сніжок', c: '#fff1d6', cost: 0 },
-  { name: 'Лайм', c: '#c4f25a', cost: 15 },
-  { name: 'Корал', c: '#ff6f59', cost: 40 },
-  { name: 'Лагуна', c: '#4fd8d0', cost: 80 },
-  { name: 'Фуксія', c: '#ff5fb0', cost: 150 },
-  { name: 'Веселка', c: null, cost: 300 },
-];
 let stars = store.get('stars', 0), best = store.get('best', 0);
-let skin = store.get('skin', 0), owned = store.get('owned', [0]);
+const ship = shop.current('ship').look, emoji = ship !== 'rainbow' && ship[0] !== '#';
+let revived = false;
 let config = {};
 
 const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
@@ -63,6 +57,7 @@ function finish(reason) {
     $('reason').textContent = reason === 'burn' ? 'Планета згоріла разом з тобою' : 'Загубився в космосі';
     $('final').textContent = score;
     $('best').textContent = record ? 'Новий рекорд!' : `Твій рекорд: ${best}`;
+    $('revive').hidden = revived || stars < 15;
     back = 'end';
     show('end');
   }, 750);
@@ -110,41 +105,14 @@ function openTop() {
     });
   }).catch(() => { body.textContent = 'Не вдалося завантажити рекорди. Спробуй ще раз.'; });
 }
-function openSkins() {
-  $('ptitle').textContent = 'Кораблі';
-  const grid = document.createElement('div');
-  grid.className = 'skins';
-  SKINS.forEach((s, i) => {
-    const b = document.createElement('button'), dot = document.createElement('i');
-    dot.className = 'dot';
-    dot.style.background = s.c ?? 'conic-gradient(#ff6f59,#ffc145,#c4f25a,#4fd8d0,#ff5fb0,#ff6f59)';
-    const has = owned.includes(i);
-    b.className = i === skin ? 'on' : '';
-    b.style.opacity = has || stars >= s.cost ? 1 : 0.55;
-    b.append(dot, s.name, document.createElement('br'), i === skin ? 'обрано' : has ? 'обрати' : `★ ${s.cost}`);
-    b.onclick = () => {
-      if (!has) {
-        if (stars < s.cost) return haptic('error');
-        stars -= s.cost;
-        owned.push(i);
-        store.set('stars', stars);
-        store.set('owned', owned);
-        beep(523, 0.3, 'sine', 1047);
-      }
-      skin = i;
-      store.set('skin', i);
-      hud();
-      openSkins();
-    };
-    grid.append(b);
-  });
-  $('pbody').replaceChildren(grid);
-  show('panel');
-}
 const share = () => shareText(config, `Мій рекорд в «Орбіті»: ${best}. Поб’єш?`, 'orbit');
 const acts = {
-  play() { newGame(); playing = true; hud(); show(null); },
-  home: goHome, skins: openSkins, top: openTop, share,
+  play() { revived = false; newGame(); playing = true; hud(); show(null); },
+  home: goHome, skins() { location.href = 'shop.html#ship'; },
+  revive() {
+    if (revived || !shop.spend(15)) return;
+    stars = shop.bank(); revived = true; game.revive(); trail = []; playing = true; hud(); show(null);
+  }, top: openTop, share,
   back() { show(back); },
 };
 document.addEventListener('click', (e) => {
@@ -160,7 +128,7 @@ addEventListener('keydown', (e) => {
 // --- малювання ---
 const PAL = [['#ff6f59', '#d94a45'], ['#ffc145', '#e8963a'], ['#4fd8d0', '#2ba3a8'], ['#b79cff', '#8468d6'], ['#fff1d6', '#e0c39a']];
 const SKY = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), z: 0.2 + Math.random() * 0.8 }));
-const color = () => SKINS[skin].c ?? `hsl(${(performance.now() / 6) % 360} 95% 68%)`;
+const color = () => (emoji ? '#fff1d6' : ship !== 'rainbow' ? ship : `hsl(${(performance.now() / 6) % 360} 95% 68%)`);
 function burst(x, y, c, n) {
   for (let i = 0; i < n; i++) {
     const a = Math.random() * 6.28, v = 40 + Math.random() * 220;
@@ -214,7 +182,7 @@ function frame(now) {
   const p = game.p;
   if (!playing && !game.over) p.time = 0; // у меню планета не горить
 
-  const hue = 246 + game.cur * 4;
+  const hue = (globalThis.THEME?.hue ?? 246) + game.cur * 4;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = `hsl(${hue} 37% 13%)`;
   ctx.fillRect(0, 0, vw, vh);
@@ -253,7 +221,8 @@ function frame(now) {
       disc(q.x, q.y, 8 * k, c);
     });
     ctx.globalAlpha = 1;
-    disc(p.x, p.y, 9, c);
+    if (emoji) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '26px system-ui, sans-serif'; ctx.fillStyle = c; ctx.fillText(ship, p.x, p.y); ctx.textBaseline = 'alphabetic'; }
+    else disc(p.x, p.y, 9, c);
   }
   bits = bits.filter((b) => (b.t += dt) < 0.7);
   for (const b of bits) {
@@ -277,3 +246,5 @@ newGame();
 hud();
 show('menu');
 requestAnimationFrame(frame);
+
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); // могли купити корабель у Крамниці

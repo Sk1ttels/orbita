@@ -1,12 +1,14 @@
 import { stage, W, CREAM, CORAL, INK, LIME, rand, clamp } from '../kit.js';
+import { current } from '../shop.js';
 export default {
   title: 'Пташка', hint: 'Тапай, щоб махати крилами.', show: String,
   start({ root, score, finish, beep, haptic }) {
     const s = stage(root), X = 110;
     let y = s.H * 0.42, v = 0, n = 0, begun = false, done = false;
     const pipes = [];
+    const look = current('bird').look, start0 = () => { if (!begun) s.text('Тапни, щоб злетіти', W / 2, s.H * 0.25); };
     score(0);
-    function die() { done = true; v = -250; beep(200, 0.4, 'sawtooth', 50, 0.09); haptic('error'); finish({ title: 'Ой, врізалась!', score: n, stars: Math.floor(n / 4) }); }
+    function die() { done = true; v = -250; beep(200, 0.4, 'sawtooth', 50, 0.09); haptic('error'); finish({ title: 'Ой, врізалась!', score: n, stars: Math.floor(n / 4), revive: { fn() { done = begun = false; pipes.length = 0; y = s.H * 0.42; v = 0; } } }); }
     return s.run({
       bg: '#2b3a67',
       down() { if (done) return; begun = true; v = -430; beep(380, 0.08, 'triangle', 520, 0.07); },
@@ -37,11 +39,12 @@ export default {
         }
         s.box(0, s.H - 36, W, 36, INK);
         ctx.save(); ctx.translate(X, y); ctx.rotate(clamp(v / 700, -0.5, 1.2));
+        if (look) { s.text(look, 0, 0, 36); ctx.restore(); return start0(); }
         s.disc(0, 0, 16, CREAM); s.disc(6, -5, 3.5, INK);
         ctx.fillStyle = CORAL; ctx.beginPath(); ctx.moveTo(13, -3); ctx.lineTo(27, 3); ctx.lineTo(12, 8); ctx.fill();
         ctx.fillStyle = '#ffc145'; ctx.beginPath(); ctx.ellipse(-6, 3, 9, v < 0 ? 4 : 7, -0.3, 0, 7); ctx.fill();
         ctx.restore();
-        if (!begun) s.text('Тапни, щоб злетіти', W / 2, s.H * 0.25);
+        start0();
       },
     });
   },

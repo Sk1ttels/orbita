@@ -16,7 +16,7 @@ export default {
         if ((wait -= dt) < 0) { const r = rand(12, 30); rocks.push({ x: rand(0, W), y: -40, r, vx: rand(-45, 45), v: rand(150, 230) + t * 5, a: rand(0, 6) }); wait = Math.max(0.15, 0.62 - t * 0.011); }
         for (const q of rocks) {
           q.x += q.vx * dt; q.y += q.v * dt;
-          if (Math.hypot(q.x - x, q.y - y) < q.r + 10) { done = true; beep(150, 0.6, 'sawtooth', 35, 0.11); haptic('error'); return finish({ title: 'Влучання!', score: sec, stars: Math.floor(sec / 10) }); }
+          if (Math.hypot(q.x - x, q.y - y) < q.r + 10) { done = true; beep(150, 0.6, 'sawtooth', 35, 0.11); haptic('error'); return finish({ title: 'Влучання!', score: sec, stars: Math.floor(sec / 10), revive: { fn() { done = false; rocks = []; wait = 1; } } }); }
         }
         rocks = rocks.filter((q) => q.y < s.H + 50);
       },

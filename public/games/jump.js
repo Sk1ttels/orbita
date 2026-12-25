@@ -35,7 +35,7 @@ export default {
         if (-y > top) { top = -y; score(Math.floor(top / 10)); }
         ps = ps.filter((p) => !p.gone && p.y < cam + s.H * 0.5 + 60);
         grow();
-        if (y > cam + s.H * 0.5 + 40) { done = true; beep(300, 0.5, 'sine', 60); haptic('error'); finish({ title: 'Зірвався!', score: Math.floor(top / 10), stars: Math.floor(top / 2500) }); }
+        if (y > cam + s.H * 0.5 + 40) { done = true; beep(300, 0.5, 'sine', 60); haptic('error'); finish({ title: 'Зірвався!', score: Math.floor(top / 10), stars: Math.floor(top / 2500), revive: { fn() { done = false; x = aim = W / 2; y = cam + s.H * 0.3; v = -780; ps.push({ x: 0, y, w: W, k: 0 }); } } }); }
       },
       draw() {
         const { ctx } = s;

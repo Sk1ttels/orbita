@@ -40,6 +40,8 @@ export class Blocks {
     this.spawn();
     return n;
   }
+  // друге життя: прибираємо верхню половину поля
+  revive() { for (let y = 0; y < 12; y++) this.grid[y] = Array(10).fill(0); this.over = false; this.spawn(); }
   ghost() { let q = this.p; while (this.fits({ ...q, y: q.y + 1 })) q = { ...q, y: q.y + 1 }; return q; }
   drop() { if (this.over) return null; this.p = this.ghost(); return this.down(); }
 }

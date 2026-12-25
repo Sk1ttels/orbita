@@ -50,6 +50,11 @@ export class Snake {
     const [a, b] = DIRS[last], [x, y] = DIRS[d];
     if (a * x + b * y === 0 && this.queue.length < 3) this.queue.push(d);
   }
+  revive() {
+    const m = this.n >> 1;
+    Object.assign(this, { body: [[4, m], [3, m], [2, m]], dir: 'right', queue: [], tail: null, dead: false });
+    if (!this.food || this.has(...this.food)) this.feed();
+  }
   step() {
     this.dir = this.queue.shift() ?? this.dir;
     const [dx, dy] = DIRS[this.dir], x = this.body[0][0] + dx, y = this.body[0][1] + dy;

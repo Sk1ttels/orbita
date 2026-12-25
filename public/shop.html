@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Крамниця</title>
+<script src="theme.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script type="module" src="shop-page.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="games.css">
+</head>
+<body>
+<div class="hub shop">
+<header><button class="home">‹ Ігри</button><span class="coins"><i>✦</i> <span id="stars">0</span></span></header>
+<h1>Крамниця</h1>
+<p id="count"></p>
+<button id="reward" hidden></button>
+<section class="box"><div id="chest">🎁</div><div><b>Скринька</b><p id="odds"></p></div><button id="open" class="main"></button></section>
+<p id="won" role="status"></p>
+<main id="list"></main>
+<h2>Допомога в грі</h2>
+<ul class="help">
+<li><span>❤️ Друге життя після програшу, раз на партію</span><b>15 ✦</b></li>
+<li><span>⏱ Ще 15 секунд: Рахуй, Кольори, Хом’яки, Вгадай пісню</span><b>10 ✦</b></li>
+<li><span>💡 Підказка: Слово, Сапер, Вгадай пісню</span><b>10 ✦</b></li>
+<li><span>↩️ Крок назад у 2048</span><b>8 ✦</b></li>
+</ul>
+<p class="fine">Допомогу купують прямо під час гри. Іскри заробляють в іграх, за гроші вони не продаються і на гроші не міняються.</p>
+</div>
+</body>
+</html>

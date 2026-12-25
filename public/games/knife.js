@@ -1,4 +1,5 @@
-import { stage, W, CREAM, CORAL, SUN, rand } from '../kit.js';
+import { stage, W, CREAM, SUN, rand } from '../kit.js';
+import { current } from '../shop.js';
 const TAU = Math.PI * 2;
 export default {
   title: 'Ножі', hint: 'Тапни, щоб кинути. Не влуч в інший ніж.', show: String,
@@ -11,12 +12,13 @@ export default {
       const free = Math.min(3, level - 1), o = rand(0, TAU);
       for (let i = 0; i < free; i++) stuck.push((o + (i * TAU) / free) % TAU);
     }
+    const [blade, grip] = current('knife').look;
     next(); score(0);
     function knife(x, y, r) {
       const { ctx } = s;
       ctx.save(); ctx.translate(x, y); ctx.rotate(r);
-      ctx.fillStyle = CREAM; ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(6, -16); ctx.lineTo(6, 14); ctx.lineTo(-6, 14); ctx.lineTo(-6, -16); ctx.fill();
-      s.box(-6, 14, 12, 26, CORAL, 5); ctx.restore();
+      ctx.fillStyle = blade; ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(6, -16); ctx.lineTo(6, 14); ctx.lineTo(-6, 14); ctx.lineTo(-6, -16); ctx.fill();
+      s.box(-6, 14, 12, 26, grip, 5); ctx.restore();
     }
     return s.run({
       down() { if (!fly && !done) fly = home(); },
@@ -30,7 +32,7 @@ export default {
         const at = (Math.PI / 2 - a + TAU * 2) % TAU;
         if (stuck.some((k) => { const d = Math.abs(k - at); return Math.min(d, TAU - d) < 0.17; })) {
           done = true; beep(1200, 0.25, 'square', 300, 0.05); haptic('error');
-          return finish({ title: 'Дзень! Ніж об ніж', score: n, stars: Math.floor(n / 8) });
+          return finish({ title: 'Дзень! Ніж об ніж', score: n, stars: Math.floor(n / 8), revive: { fn() { done = false; fly = null; fall = 0; } } });
         }
         stuck.push(at); fly = null; hit = 1; score(++n); beep(240, 0.09, 'square', 120, 0.05); haptic('medium');
         if (!--need) { beep(523, 0.3, 'sine', 1047); next(); }

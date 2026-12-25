@@ -1,5 +1,5 @@
 import { Blocks, SHAPES } from '../logic2.js';
-import { el, COLORS, INK } from '../kit.js';
+import { el, COLORS, INK, WELL } from '../kit.js';
 const ICON = { left: 'M19 6l-9 10 9 10', turn: 'M25 16a9 9 0 11-4-7.5M22 3v6h-6', right: 'M13 6l9 10-9 10', drop: 'M16 4v17M8 14l8 8 8-8M7 28h18' };
 export default {
   title: 'Блоки', hint: 'Збирай повні рядки. Кілька за раз дають більше очок.', show: String,
@@ -17,7 +17,7 @@ export default {
       if (n === null) return;
       score(g.points); acc = 0;
       if (n) { beep(400 + n * 120, 0.25, 'sine', 900); haptic('medium'); } else beep(150, 0.06, 'square', undefined, 0.03);
-      if (g.over && !done) { done = true; haptic('error'); beep(200, 0.5, 'sawtooth', 50, 0.09); finish({ title: 'Місця більше немає', score: g.points, stars: Math.floor(g.lines / 4) }); }
+      if (g.over && !done) { done = true; haptic('error'); beep(200, 0.5, 'sawtooth', 50, 0.09); finish({ title: 'Місця більше немає', score: g.points, stars: Math.floor(g.lines / 4), revive: { fn() { g.revive(); done = false; acc = 0; } } }); }
     }
     const act = {
       left: () => g.move(-1), right: () => g.move(1), turn: () => { if (g.rotate()) beep(420, 0.05, 'triangle', undefined, 0.06); },
@@ -41,9 +41,9 @@ export default {
       last = now;
       if (acc >= wait) { acc = 0; landed(g.down()); }
       ctx.fillStyle = INK; ctx.fillRect(0, 0, u * 14, u * 20);
-      ctx.fillStyle = '#262145'; ctx.fillRect(0, 0, u * 10, u * 20);
+      ctx.fillStyle = WELL; ctx.fillRect(0, 0, u * 10, u * 20);
       g.grid.forEach((r, y) => r.forEach((v, x) => v && cell(x, y, COLORS[v - 1])));
-      if (!done) { for (const [x, y] of g.cells(g.ghost())) cell(x, y, '#4a4378'); for (const [x, y] of g.cells()) cell(x, y, COLORS[g.p.k]); }
+      if (!done) { for (const [x, y] of g.cells(g.ghost())) cell(x, y, '#ffffff33'); for (const [x, y] of g.cells()) cell(x, y, COLORS[g.p.k]); }
       ctx.fillStyle = '#fff1d6'; ctx.font = '700 13px Roboto, system-ui, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('Далі', u * 12, u); ctx.fillText('Рівень', u * 12, u * 7); ctx.font = '800 22px Roboto, system-ui, sans-serif'; ctx.fillText(g.level, u * 12, u * 8.3);
       const m = g.cells({ m: SHAPES[g.next], x: 0, y: 0 });

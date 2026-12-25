@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="27 міні-ігор і Melodix: Орбіта, 2048, Сапер, Блоки та інші">
 <title>Ігротека</title>
+<script src="theme.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <script type="module" src="hub.js"></script>
 <link rel="stylesheet" href="style.css">
@@ -12,8 +13,9 @@
 </head>
 <body>
 <div class="hub">
-<header><h1>Ігротека</h1><span class="coins"><i>★</i> <span id="stars">0</span></span></header>
+<header><div><h1>Ігротека</h1><p id="flair"></p></div><span class="coins"><i>✦</i> <span id="stars">0</span></span></header>
 <button id="lucky" class="main">Випадкова гра</button>
+<a id="shop" href="shop.html"><span>Крамниця</span><small></small></a>
 <button id="reward" hidden></button>
 <button id="partner" hidden></button>
 <main id="list"></main>

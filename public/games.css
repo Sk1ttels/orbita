@@ -26,15 +26,15 @@ body.game{display:flex;flex-direction:column;padding:calc(var(--top) - 6px) 16px
 .game footer p{font-size:14px;line-height:1.3;opacity:.85}
 #restart{white-space:nowrap}
 #root canvas{position:static;display:block;border-radius:18px}
-.screen{z-index:5;background:#17152ee6}
+.screen{z-index:5;background:var(--veil)}
 #result #final{font-size:clamp(56px,22vw,100px)}
 #result .actions button{grid-column:1/-1}
 #result #final.long{font-size:clamp(40px,13vw,60px)}
 #earned{color:var(--sun);font-weight:700}
-.board{--s:min(100cqw,100cqh,440px);position:relative;width:var(--s);height:var(--s);background:#262145;border-radius:18px}
+.board{--s:min(100cqw,100cqh,440px);position:relative;width:var(--s);height:var(--s);background:var(--well);border-radius:18px}
 /* 2048 */
 .b2048 i,.b2048 b{position:absolute;left:2%;top:2%;width:24%;height:24%;padding:1.2%}
-.b2048 i::before{content:"";display:block;height:100%;border-radius:12px;background:#322c58}
+.b2048 i::before{content:"";display:block;height:100%;border-radius:12px;background:var(--panel)}
 .b2048 b{transition:transform .11s ease-out}
 .b2048 b span{display:grid;place-items:center;height:100%;border-radius:12px;font-weight:800;font-size:calc(var(--s)*.095);background:var(--bg);color:var(--fg)}
 .b2048 b.new span{animation:pop .16s .08s backwards}
@@ -51,8 +51,8 @@ body.game{display:flex;flex-direction:column;padding:calc(var(--top) - 6px) 16px
 /* Сапер */
 .mines{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(100cqw,440px,calc((100cqh - 66px)*.8));aspect-ratio:8/10;grid-template-rows:repeat(10,minmax(0,1fr))}
 .minebox{display:grid;gap:12px;justify-items:center}
-.mines button{min-height:0;padding:0;border-radius:8px;font-size:clamp(15px,5cqw,22px);font-weight:800;line-height:1;background:#5a5292}
-.mines button.open{background:#262145}
+.mines button{min-height:0;padding:0;border-radius:8px;font-size:clamp(15px,5cqw,22px);font-weight:800;line-height:1;background:var(--lift)}
+.mines button.open{background:var(--well)}
 .mines button.boom{background:#ff6f59}
 .mode{min-width:220px}
 .mode[aria-pressed=true]{background:var(--sun);color:var(--ink)}
@@ -71,36 +71,36 @@ body.game{display:flex;flex-direction:column;padding:calc(var(--top) - 6px) 16px
 .col{display:grid;gap:16px;justify-items:center;width:100%}
 .note{min-height:1.4em;font-weight:700;text-align:center}
 .quiz{width:100%;display:grid;gap:26px}
-.timebar{height:12px;border-radius:6px;background:#37325f;overflow:hidden}
+.timebar{height:12px;border-radius:6px;background:var(--panel);overflow:hidden}
 .timebar i{display:block;height:100%;background:var(--sun);transform-origin:left}
 .ask{min-height:150px;display:grid;place-items:center;font-size:clamp(40px,14cqw,60px);font-weight:800;text-align:center;line-height:1.1}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .opts button{min-height:76px;font-size:26px}
 .quiz.bad{animation:shake .25s}
 @keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
-.whack button{font-size:calc(var(--s)*.17);background:#37325f;border-radius:50%}
-.whack button.up{background:#5a5292}.whack button.hit{background:var(--sun)}
+.whack button{font-size:calc(var(--s)*.17);background:var(--panel);border-radius:50%}
+.whack button.up{background:var(--lift)}.whack button.hit{background:var(--sun)}
 .simon button{background:var(--c);opacity:.42;border-radius:26px;transition:opacity .1s}
 .simon button.lit{opacity:1}
 .pad{width:100%;height:min(100cqh,420px);font-size:30px;border-radius:28px;line-height:1.3;white-space:pre-line}
 .pad.go{background:var(--lime,#c4f25a);color:var(--ink)}.pad.early{background:#ff6f59;color:var(--ink)}
 .fifteen button{font-size:calc(var(--s)*.1);background:var(--sun);color:var(--ink);font-weight:800}
 .fifteen button.ok{background:#c4f25a}.fifteen button.gap{visibility:hidden}
-.lights button{background:#37325f;transition:background .12s}
+.lights button{background:var(--panel);transition:background .12s}
 .lights button.lit{background:var(--sun)}
-.ttt button{font-size:calc(var(--s)*.22);font-weight:800;background:#37325f;color:#ff8a75}
+.ttt button{font-size:calc(var(--s)*.22);font-weight:800;background:var(--panel);color:#ff8a75}
 .ttt button.o{color:#4fd8d0}.ttt button.win{background:var(--cream);color:var(--ink)}
-.four{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:8px;width:min(100cqw,440px,calc((100cqh - 50px)*1.16));background:#37325f;border-radius:18px}
+.four{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:8px;width:min(100cqw,440px,calc((100cqh - 50px)*1.16));background:var(--panel);border-radius:18px}
 .four button{min-height:0;padding:0;aspect-ratio:1;border-radius:50%;background:var(--ink)}
 .four .p1{background:var(--sun)}.four .p2{background:#ff6f59}.four .win{box-shadow:inset 0 0 0 5px var(--cream)}
-.gems{gap:4px;padding:8px;background:#262145}
-.gems button{font-size:calc(var(--s)*.085);background:#37325f;border-radius:10px;transition:transform .14s,opacity .14s}
+.gems{gap:4px;padding:8px;background:var(--well)}
+.gems button{font-size:calc(var(--s)*.085);background:var(--panel);border-radius:10px;transition:transform .14s,opacity .14s}
 .gems button.sel{background:var(--cream)}.gems button.gone{transform:scale(0);opacity:0}
 .gems button.fell{animation:fell .2s}
 @keyframes fell{from{transform:translateY(-70%)}}
 .words{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:min(280px,calc((100cqh - 190px)*.82))}
-.words span{aspect-ratio:1;display:grid;place-items:center;border-radius:9px;background:#37325f;font-size:24px;font-weight:800;text-transform:uppercase}
-:is(.words,.keys) .hit{background:#c4f25a;color:var(--ink)}:is(.words,.keys) .near{background:var(--sun);color:var(--ink)}:is(.words,.keys) .miss{background:#211d3d;color:#fff1d6a0}
+.words span{aspect-ratio:1;display:grid;place-items:center;border-radius:9px;background:var(--panel);font-size:24px;font-weight:800;text-transform:uppercase}
+:is(.words,.keys) .hit{background:#c4f25a;color:var(--ink)}:is(.words,.keys) .near{background:var(--sun);color:var(--ink)}:is(.words,.keys) .miss{background:var(--well);color:#fff1d6a0}
 .keys{display:grid;gap:5px;width:100%}
 .keys div{display:flex;gap:3px;justify-content:center}
 .keys button{flex:1;min-width:0;min-height:44px;padding:0;border-radius:7px;font-size:17px;text-transform:uppercase}
@@ -112,7 +112,7 @@ body.game{display:flex;flex-direction:column;padding:calc(var(--top) - 6px) 16px
 .tile.wide{grid-column:span 2}
 .song{width:100%;display:grid;gap:16px;justify-items:center}
 .song .timebar{width:100%}
-.disc{width:min(170px,30cqh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ff6f59 0 17%,#17152e 18% 21%,#37325f 22% 46%,#2d274f 47% 58%,#37325f 59%) center/cover}
+.disc{width:min(170px,30cqh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ff6f59 0 17%,var(--ink) 18% 21%,var(--panel) 22% 46%,var(--panel) 47% 58%,var(--panel) 59%) center/cover}
 .disc.spin{animation:spin 4s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
 .songs{display:grid;gap:9px;width:100%}
@@ -125,3 +125,40 @@ body.game{display:flex;flex-direction:column;padding:calc(var(--top) - 6px) 16px
 /* Реклама за зірки */
 #reward,#partner{color:var(--sun)}
 .hub :is(#reward,#partner){display:block;width:100%;margin-top:10px}
+/* Крамниця */
+#shop{display:flex;align-items:center;justify-content:space-between;margin-top:10px;min-height:54px;padding:0 18px;border-radius:16px;background:var(--panel);color:var(--cream);font-weight:700;text-decoration:none}
+#shop small{font-size:14px;font-weight:600;opacity:.85}
+#flair{font-weight:700;font-size:15px}
+.gold{color:#ffd76a}
+.shop header{align-items:center;margin-bottom:4px}.shop .home{background:none;padding:0;min-height:44px}
+.shop .box{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;margin-top:16px;padding:16px;border-radius:20px;background:var(--panel)}
+.shop .box p{font-size:14px;line-height:1.35}.shop .box b{font-size:19px}
+#chest{font-size:46px;line-height:1}#chest.pop{animation:chest .5s}
+@keyframes chest{30%{transform:rotate(-14deg) scale(1.1)}60%{transform:rotate(12deg) scale(1.2)}}
+.shop .box .main{grid-column:1/-1;margin-top:8px;min-height:52px;font-size:17px}
+.shop button:disabled{opacity:.5}
+#won{min-height:1.4em;margin-top:10px;font-weight:700;color:var(--sun);text-align:center}
+.goods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.goods button{display:grid;gap:4px;justify-items:center;align-content:center;min-height:112px;padding:12px 6px;line-height:1.2}
+.goods b{font-size:14px}.goods small{font-size:13px;font-weight:600}
+.goods .on{box-shadow:inset 0 0 0 3px var(--sun)}.goods .poor .look{opacity:.45}.goods .ask1 small{color:var(--sun)}
+.look{display:grid;place-items:center;height:40px;font-style:normal;font-size:30px;line-height:1;white-space:nowrap}
+.look.theme{width:66px;height:36px;margin:2px 0;border-radius:10px;box-shadow:0 0 0 2px #ffffff30}
+.look.ship:empty{width:34px;height:34px;margin:3px;border-radius:50%}
+.look.snake{width:60px;height:20px;margin:10px 0;border-radius:10px}
+.look.knife{width:64px;height:13px;margin:13px 0;border-radius:3px 12px 12px 3px}
+.look.gems{font-size:21px;background:none;padding:0}
+.help{list-style:none;padding:0;display:grid;gap:8px}
+.help li{display:flex;justify-content:space-between;gap:14px;padding:12px 14px;border-radius:14px;background:var(--panel);font-size:15px;line-height:1.3}
+.help b{white-space:nowrap;color:var(--sun)}
+.fine{margin-top:12px;font-size:14px;opacity:.85}
+/* Результат і допомога */
+.screen{overflow-y:auto;justify-content:safe center}
+#result .actions button{min-height:48px}
+#result .actions #again{min-height:56px}
+#result .actions #share,#result .actions .home{grid-column:auto;padding:0 8px;font-size:15px}#result .actions #share[hidden]~.home{grid-column:1/-1}
+#life,#adlife,#revive{color:var(--sun)}
+#power{background:var(--panel);color:var(--sun);min-height:44px;padding:0 12px;font-size:14px;white-space:nowrap}
+.row small{display:block;font-size:12px;opacity:.85;overflow:hidden;text-overflow:ellipsis}
+.tip:empty{display:none}.tip{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:700;color:var(--sun)}
+.col:has(.tip:not(:empty)) .words{width:min(260px,calc((100cqh - 230px)*.82))}

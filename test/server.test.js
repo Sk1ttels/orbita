@@ -31,6 +31,12 @@ test('рекорд: приймає підписаний, відкидає реш
   for (const [b, s] of [[{ initData: initData.replace('7', '8'), game: 'snake', score: 5 }, 401], [{ initData: sign({ id: 7 }, 1000), game: 'snake', score: 5 }, 401], [{ initData, game: 'snake', score: 9999 }, 400], [{ initData, game: 'snake', score: '5' }, 400], [{ initData, game: 'constructor', score: 5 }, 400], [{ initData, game: 'word', score: 0 }, 400], ['{', 400]]) assert.equal((await r.post('score', b)).status, s);
   assert.equal(r.calls.length, 1);
 });
+test('статус: зайве відкидається', async () => {
+  const r = rig({ rpc: () => 1 }), initData = sign({ id: 7 });
+  await r.post('flair', { initData, flair: 'badge4|<b>|legend|badge9' });
+  assert.deepEqual(r.calls, [['tg_flair', { p_user: 7, p_flair: 'badge4|legend' }]]);
+  assert.equal((await r.post('flair', { initData: 'x', flair: 'legend' })).status, 401);
+});
 test('бот: старт, нагадування, чужий вебхук', async () => {
   const r = rig({ rpc: (n) => (n === 'tg_champions' ? [{ game: 'reaction', name: 'Оля', score: 200 }] : null) }), h = { 'x-telegram-bot-api-secret-token': 'hhh' };
   const msg = (text, type = 'private') => ({ message: { text, chat: { id: 7, type }, from: { id: 7 } } });
