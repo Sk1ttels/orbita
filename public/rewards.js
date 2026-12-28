@@ -21,6 +21,11 @@ function sdk() {
 // Той самий ymid у preload і показі: тоді Monetag використає вже завантажену рекламу
 const preload = () => sdk().then((show) => show({ type: 'preload', ymid, timeout: 10 })).catch(() => {});
 
+// Обіцянка Monetag може не завершитися ніколи: timeout обмежує лише завантаження, а не показ і підтвердження.
+// Тому через 15 с дивимося, чи кнопку щось закриває. Якщо ні, реклами на екрані немає і чекати нічого; найдовше чекаємо 90 с.
+const covered = (el) => { const r = el.getBoundingClientRect(), top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return Boolean(top) && !el.contains(top) && !top.contains(el); };
+const stuck = (el) => new Promise((ok) => { const from = Date.now(), t = setInterval(() => { const s = Date.now() - from; if (s > 90000 || (s > 15000 && !covered(el))) { clearInterval(t); ok('stuck'); } }, 1000); });
+
 // Показує кнопку, коли реклама доступна. amount() каже, скільки іскор дати, onPaid(n) викликається після нарахування.
 export function rewardButton(button, { label, amount, onPaid, pop = false }) {
   let busy = false;
@@ -29,17 +34,20 @@ export function rewardButton(button, { label, amount, onPaid, pop = false }) {
     if (busy) return;
     const n = amount();
     busy = true; button.disabled = true; button.textContent = pop ? 'Відкриваю…' : 'Завантажую рекламу…';
-    let paid = false;
+    const count = () => { store.set('ads', { day: today(), n: used() + 1 }); earn(n); };
+    const valued = (r) => !r || r.reward_event_type === 'valued'; // без результату: підтвердження показів вимкнено в кабінеті
+    let paid = false, note = 'Цього разу не зараховано';
     try {
       // pop відкриває сторінку партнера, тому викликається одразу в обробнику дотику, без await перед ним
-      const r = pop ? await window['show_' + ZONE]({ type: 'pop', ymid: newId() }) : await (await sdk())({ ymid, timeout: 10 });
-      paid = !r || r.reward_event_type === 'valued'; // без результату: підтвердження показів вимкнено в кабінеті
-    } catch {}
+      const ad = pop ? window['show_' + ZONE]({ type: 'pop', ymid: newId() }) : sdk().then((show) => show({ ymid, timeout: 10 }));
+      const r = await Promise.race([ad, stuck(button)]);
+      if (r === 'stuck') { note = 'Реклами зараз немає. Спробуй пізніше'; ad.then((late) => { if (valued(late)) count(); }, () => {}); } // підтвердження спізнилося: іскри однаково віддаємо
+      else paid = valued(r);
+    } catch { if (!pop) note = 'Реклами зараз немає. Спробуй пізніше'; }
     busy = false;
     if (!pop) { ymid = newId(); preload(); }
-    if (!paid) { button.textContent = 'Цього разу не зараховано'; setTimeout(idle, 2500); return; }
-    store.set('ads', { day: today(), n: used() + 1 });
-    earn(n);
+    if (!paid) { button.textContent = note; setTimeout(() => { if (!busy) idle(); }, 3500); return; }
+    count();
     if (used() >= DAILY) button.hidden = true; else idle();
     onPaid(n);
   };
