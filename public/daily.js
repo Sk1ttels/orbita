@@ -73,7 +73,7 @@ export function claimStreak() {
   return { sparks: s.prize };
 }
 
-export const PLAYABLE = 29;
+export const PLAYABLE = 29; // без Melodix та Арени: вони не звітують про партії
 const stat = (k) => store.get('stats', {})[k] ?? 0;
 const best = (k) => store.get('best.' + k, 0);
 export const AWARDS = [

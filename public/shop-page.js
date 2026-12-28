@@ -1,7 +1,7 @@
 import { $, haptic, beep, backButton, goHome, sync } from './common.js';
-import { ITEMS, KINDS, BOX, bank, has, onSale, current, buy, wear, openBox, collected } from './shop.js';
+import { ITEMS, KINDS, BOX, STARS, byId, bank, has, onSale, current, buy, wear, openBox, collected } from './shop.js';
 import { rewardButton } from './rewards.js';
-import { syncFlair } from './cloud.js';
+import { syncFlair, canPay, payStars } from './cloud.js';
 
 const RAINBOW = 'linear-gradient(90deg,#ff6f59,#ffc145,#c4f25a,#4fd8d0,#ff5fb0)';
 backButton(true); sync(false);
@@ -41,7 +41,28 @@ function tap(i) {
   haptic('success'); beep(523, 0.4, 'sine', 1047); syncFlair();
   if (i.kind === 'theme') location.reload(); else draw();
 }
+let payable = false, paying = false;
+async function pay(id) {
+  if (paying) return;
+  paying = true; $('paid').textContent = 'Відкриваю оплату…';
+  const status = await payStars(id).catch(() => 'failed');
+  paying = false;
+  $('paid').textContent = { paid: `Новинка: «${byId.get(id).name}»!`, pending: 'Платіж обробляється. Річ з’явиться, щойно Telegram його підтвердить.', cancelled: '' }[status] ?? 'Оплата зараз недоступна. Спробуй пізніше.';
+  if (status === 'paid') { if (id !== 'legend') wear(id); haptic('success'); syncFlair(); if (byId.get(id).kind === 'theme') return location.reload(); }
+  draw();
+}
+function drawPaid() {
+  const list = Object.keys(STARS).filter((id) => !has(id));
+  $('paidbox').hidden = !payable || !list.length;
+  $('paidlist').replaceChildren(...list.map((id) => {
+    const b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('small');
+    t.textContent = byId.get(id).name; s.textContent = `${STARS[id]} ⭐`; b.append(preview(byId.get(id)), t, s); b.onclick = () => pay(id);
+    return b;
+  }));
+}
+canPay().then((on) => { payable = on; drawPaid(); });
 function draw() {
+  drawPaid();
   $('stars').textContent = bank();
   const [n, all] = collected();
   $('count').textContent = `Твоя колекція: ${n} з ${all}`;

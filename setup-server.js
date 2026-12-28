@@ -53,12 +53,12 @@ async function main() {
     throw new Error(`функція відповідає ${r?.status ?? 'помилкою мережі'}`);
   });
   await step('Підключаю бота', async () => {
-    await bot('setWebhook', { url: `${FN}/hook`, secret_token: hook, allowed_updates: ['message', 'callback_query'] });
-    await bot('setMyCommands', { commands: [{ command: 'start', description: 'Грати' }, { command: 'top', description: 'Чемпіони' }, { command: 'remind', description: 'Щоденне нагадування' }, { command: 'stop', description: 'Вимкнути нагадування' }] });
+    await bot('setWebhook', { url: `${FN}/hook`, secret_token: hook, allowed_updates: ['message', 'callback_query', 'pre_checkout_query'] });
+    await bot('setMyCommands', { commands: [{ command: 'start', description: 'Грати' }, { command: 'top', description: 'Чемпіони' }, { command: 'remind', description: 'Щоденне нагадування' }, { command: 'stop', description: 'Вимкнути нагадування' }, { command: 'paysupport', description: 'Питання щодо оплати' }] });
     await bot('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Грати', web_app: { url: SITE } } });
   });
   const file = here('public/config.json');
-  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file)), api: FN }) + '\n');
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file)), api: FN, stars: true }) + '\n');
   console.log('\nСервер працює. Напиши Claude «готово», і він увімкне рекорди в іграх.');
 }
 main().catch((e) => { console.error('\nПомилка:', e.message); process.exit(1); });

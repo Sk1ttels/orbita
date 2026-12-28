@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { handle, RULES, WEEKLY, weekNo } from '../supabase/functions/tg/handler.js';
+import { handle, STARS, RULES, WEEKLY, weekNo } from '../supabase/functions/tg/handler.js';
 import * as D from '../public/daily.js';
 import { GAMES } from '../public/catalog.js';
 import { startTarget } from '../public/logic.js';
@@ -21,7 +21,7 @@ function rig({ rpc = () => null, fail } = {}) {
   return { calls, sent, post };
 }
 test('правила сервера збігаються з каталогом', () => {
-  assert.deepEqual(Object.keys(RULES).sort(), GAMES.map((g) => g.id).filter((i) => i !== 'melodix').sort());
+  assert.deepEqual(Object.keys(RULES).sort(), GAMES.map((g) => g.id).filter((i) => !['melodix', 'arena'].includes(i)).sort());
   for (const id of Object.keys(RULES)) if (id !== 'orbit') assert.equal(/lower: true/.test(fs.readFileSync(new URL(`../public/games/${id}.js`, import.meta.url), 'utf8')), Boolean(RULES[id][1]), id);
 });
 test('рекорд: приймає підписаний, відкидає решту', async () => {
@@ -58,6 +58,23 @@ test('запрошення: повідомляє обох лише про нов
   assert.deepEqual(a.sent.map((s) => s[1].chat_id), [5, 7, 7]);
   const b = rig({ rpc: () => false }); await b.post('hook', msg('/start i_abc'), h);
   assert.equal(b.calls[0][1].p_from, 0); assert.equal(b.sent.length, 1);
+});
+test('зірки: ціни збігаються, річ дає лише справжній платіж', async () => {
+  globalThis.localStorage ??= { getItem: () => null, setItem() {} };
+  const S = await import('../public/shop.js');
+  assert.deepEqual(Object.fromEntries(Object.entries(STARS).map(([k, v]) => [k, v[1]])), S.STARS);
+  for (const k of Object.keys(STARS)) assert.ok(S.byId.get(k).cost && !S.byId.get(k).event && STARS[k][0].includes(S.byId.get(k).name), k);
+  const h = { 'x-telegram-bot-api-secret-token': 'hhh' }, initData = sign({ id: 7 }), r = rig();
+  assert.equal((await r.post('invoice', { initData, item: 'theme1' })).status, 200);
+  assert.deepEqual([r.sent[0][0], r.sent[0][1].payload, r.sent[0][1].currency, r.sent[0][1].prices[0].amount], ['createInvoiceLink', '7:theme1', 'XTR', 25]);
+  assert.equal((await r.post('invoice', { initData, item: 'constructor' })).status, 400);
+  assert.equal((await r.post('invoice', { initData: 'x', item: 'theme1' })).status, 401);
+  const p = { invoice_payload: '7:theme1', currency: 'XTR', total_amount: 25 }, ask = async (o, id = 7) => { await r.post('hook', { pre_checkout_query: { id: 'q', from: { id }, ...p, ...o } }, h); return r.sent.at(-1)[1].ok; };
+  assert.equal(await ask({}), true); assert.equal(await ask({ total_amount: 1 }), false); assert.equal(await ask({ currency: 'USD' }), false); assert.equal(await ask({ invoice_payload: '7:nope' }), false); assert.equal(await ask({}, 8), false);
+  const msg = { message: { chat: { id: 7, type: 'private' }, from: { id: 7 }, successful_payment: { ...p, telegram_payment_charge_id: 'c1' } } };
+  assert.equal((await r.post('hook', msg, h)).status, 200);
+  assert.deepEqual(r.calls, [['tg_paid', { p_charge: 'c1', p_user: 7, p_item: 'theme1', p_stars: 25 }]]);
+  const down = rig({ rpc: () => { throw new Error('db'); } }); assert.equal((await down.post('hook', msg, h)).status, 500); // Telegram повторить
 });
 test('бот: старт, нагадування, чужий вебхук', async () => {
   const r = rig({ rpc: (n) => (n === 'tg_champions' ? [{ game: 'reaction', name: 'Оля', score: 200 }] : null) }), h = { 'x-telegram-bot-api-secret-token': 'hhh' };

@@ -41,7 +41,7 @@ test('завдання: виконуються, нагорода один раз
 test('гра дня й досягнення спираються на справжні ігри', () => {
   const ids = GAMES.map((g) => g.id);
   for (const g of [...D.DAILY, ...D.WEEKLY]) assert.ok(ids.includes(g), g);
-  assert.equal(D.PLAYABLE, GAMES.length - 1);
+  assert.equal(D.PLAYABLE, GAMES.length - 2);
   reset(); assert.equal(D.awards().filter((a) => a.ready).length, 0);
   store.set('best.reaction', 200); assert.equal(D.claimAward('fast'), 30); assert.equal(D.claimAward('fast'), 0);
 });

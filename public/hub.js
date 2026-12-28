@@ -3,7 +3,7 @@ import { lang, setLang } from './lang.js';
 import { streak, claimStreak, STREAK, quests, claimQuest, QUEST_PRIZE, dailyGame, weeklyGame, weekLeft, awards } from './daily.js';
 import { config, hasCloud, fillTop, takeGifts } from './cloud.js';
 import { startTarget } from './logic.js';
-import { bank, collected, flair, readFlair, winter } from './shop.js';
+import { bank, collected, flair, readFlair, winter, byId as goods } from './shop.js';
 import { rewardButton } from './rewards.js';
 import { SECTIONS, GAMES } from './catalog.js';
 
@@ -19,7 +19,7 @@ function section(name, ids, box) {
   grid.className = 'tiles';
   for (const id of ids) {
     const g = byId.get(id), a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('small');
-    a.className = 'tile' + (id === 'melodix' ? ' wide' : '');
+    a.className = 'tile' + (['melodix', 'arena'].includes(id) ? ' wide' : '');
     a.href = g.href;
     a.style.setProperty('--c', g.tint);
     a.innerHTML = `<svg viewBox="0 0 120 80" aria-hidden="true">${g.icon}</svg>`; // іконки лише з catalog.js
@@ -89,7 +89,7 @@ function draw() {
   document.querySelector('#shop small').textContent = `зібрано ${n} з ${all}`;
   $('flair').textContent = [f.badge, f.title].filter(Boolean).join(' ');
   document.querySelector('h1').classList.toggle('gold', f.gold);
-  for (const [g, s] of labels) { const b = store.get(g.best, 0); s.textContent = g.id === 'melodix' ? 'Музичний квіз' : b ? `${b}${g.unit}` : ''; }
+  for (const [g, s] of labels) { const b = store.get(g.best, 0); s.textContent = g.id === 'melodix' ? 'Музичний квіз' : b ? `${b}${g.unit}` : g.id === 'arena' ? 'Гра на виживання' : ''; }
 }
 draw();
 const onPaid = () => { draw(); haptic('success'); };
@@ -103,5 +103,7 @@ hasCloud().then(async (on) => {
   $('cup').hidden = !on;
   if (!on) return;
   const got = await takeGifts().catch(() => []);
-  if (got.length) { const place = got.find((g) => g.kind.startsWith('cup'))?.kind.slice(3); $('news').textContent = `${place ? `🏆 Місце в турнірі: ${place}. ` : '🎁 Подарунок за друга. '}+${got.reduce((a, g) => a + g.amount, 0)} ✦`; haptic('success'); draw(); }
+  const bought = got.find((g) => g.kind.startsWith('item:')); // оплачене зірками, якщо гру закрили до видачі
+  if (bought) { $('news').textContent = `Новинка: «${goods.get(bought.kind.slice(5))?.name}»!`; haptic('success'); draw(); }
+  else if (got.length) { const place = got.find((g) => g.kind.startsWith('cup'))?.kind.slice(3); $('news').textContent = `${place ? `🏆 Місце в турнірі: ${place}. ` : '🎁 Подарунок за друга. '}+${got.reduce((a, g) => a + g.amount, 0)} ✦`; haptic('success'); draw(); }
 });

@@ -18,6 +18,8 @@ export const ITEMS = [
   { id: 'legend', kind: 'legend', name: 'Золоте ім’я', cost: 2000, look: '★' },
 ];
 export const byId = new Map(ITEMS.map((i) => [i.id, i]));
+// Ціна в зірках Telegram (⭐). Такий самий список у handler.js, бо справжню ціну визначає сервер
+export const STARS = { theme1: 25, theme2: 25, theme3: 25, theme4: 25, ship5: 50, ship7: 50, ship8: 75, badge3: 50, badge4: 75, legend: 250 };
 export const BOX = { cost: 25, chance: 0.3, back: 10, min: 5, max: 25 };
 // чи можна зараз купити; призові речі (cost: null) не продаються
 export const onSale = (i) => Boolean(i.cost) && (!i.event || winter());

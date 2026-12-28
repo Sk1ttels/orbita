@@ -92,6 +92,24 @@ begin
   return query select g.id, g.kind, g.amount from public.tg_gifts g where g.user_id = p_user order by g.id limit 50;
 end $$;
 
+-- покупки за зірки: один платіж видає річ рівно один раз, навіть якщо Telegram повторить повідомлення
+create table if not exists public.tg_payments (
+  charge_id text primary key, user_id bigint not null, item text not null, stars int not null, created_at timestamptz not null default now()
+);
+alter table public.tg_payments enable row level security;
+revoke all on public.tg_payments from anon, authenticated;
+grant select, insert, update, delete on public.tg_payments to service_role;
+create or replace function public.tg_paid(p_charge text, p_user bigint, p_item text, p_stars int)
+returns boolean language plpgsql set search_path = '' as $$
+begin
+  insert into public.tg_payments (charge_id, user_id, item, stars) values (p_charge, p_user, p_item, p_stars) on conflict do nothing;
+  if not found then return false; end if;
+  insert into public.tg_gifts (user_id, kind, amount) values (p_user, 'item:' || p_item, 0);
+  return true;
+end $$;
+revoke execute on function public.tg_paid(text, bigint, text, int) from public, anon, authenticated;
+grant execute on function public.tg_paid(text, bigint, text, int) to service_role;
+
 -- true, якщо це справді новий гравець за запрошенням: обом по 50 (той, хто кличе, максимум за 20 друзів)
 create or replace function public.tg_invite(p_user bigint, p_from bigint)
 returns boolean language plpgsql set search_path = '' as $$

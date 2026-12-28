@@ -1,6 +1,6 @@
 // Спільні рекорди (функція tg у Supabase). Без config.api усе тихо вимкнено.
 import { tg, inTg, store } from './common.js';
-import { earn, give, flair, readFlair } from './shop.js';
+import { earn, give, has, flair, readFlair } from './shop.js';
 export const config = fetch('config.json').then((r) => r.json()).catch(() => ({}));
 let pending = Promise.resolve();
 async function post(path, body) {
@@ -17,10 +17,18 @@ export const weekTop = () => post('week', {});
 // подарунки за запрошення й турнір; підтверджуємо окремо, щоб обрив зв’язку їх не з’їв
 export async function takeGifts() {
   const seen = store.get('gifts', []), list = await post('gifts', { ack: seen }), fresh = list.filter((g) => !seen.includes(g.id));
-  for (const g of fresh) { earn(g.amount); if (g.kind.startsWith('cup')) give('badge5'); }
+  for (const g of fresh) { if (g.amount) earn(g.amount); if (g.kind.startsWith('cup')) give('badge5'); if (g.kind.startsWith('item:')) give(g.kind.slice(5)); }
   store.set('gifts', list.map((g) => g.id));
   if (fresh.length) post('gifts', { ack: list.map((g) => g.id) }).catch(() => {});
   return fresh;
+}
+// Оплата зірками Telegram. Річ видає сервер подарунком після справжнього платежу, а не ця сторінка.
+export const canPay = async () => inTg && tg.isVersionAtLeast('6.1') && Boolean((await config).api && (await config).stars);
+export async function payStars(item) {
+  const { link } = await post('invoice', { item }), status = await new Promise((ok) => tg.openInvoice(link, ok));
+  if (status !== 'paid' && status !== 'pending') return status;
+  for (let i = 0; i < 8 && !has(item); i++) { await new Promise((ok) => setTimeout(ok, 1000)); await takeGifts().catch(() => {}); }
+  return has(item) ? 'paid' : 'pending';
 }
 export async function fillTop(body, game, show = String) {
   body.textContent = 'Завантажую…';

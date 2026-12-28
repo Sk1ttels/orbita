@@ -1,4 +1,4 @@
-// Список ігор: порядок і розділи головного екрана. Файл гри: games/<id>.js
+// Список ігор: порядок і розділи головного екрана. Файл гри: games/<id>.js. Melodix і Арена: окремі сайти на тій самій адресі
 const K = '#17152e', C = '#fff1d6', S = '#ffc145', R = '#ff6f59', M = '#4fd8d0', L = '#c4f25a';
 const txt = (t, x, y, s, f = K) => `<text x="${x}" y="${y}" font-size="${s}" fill="${f}" font-weight="800" text-anchor="middle" font-family="Roboto,system-ui,sans-serif">${t}</text>`;
 const sq = (x, y, f, w = 18, h = w, r = 4) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
@@ -9,6 +9,9 @@ export const SECTIONS = [
   ['Музика', [
     ['melodix', 'Melodix', dot(60, 40, 34, K) + dot(60, 40, 23, '#37325f') + dot(60, 40, 12, R) + dot(60, 40, 3, C) + line('M100 8v30M100 8l12 5', 5) + dot(94, 40, 7, K)],
     ['song', 'Вгадай пісню', line('M44 60V16l40-8v44', 7) + dot(35, 61, 11, K) + dot(75, 53, 11, K)],
+  ]],
+  ['3D', [
+    ['arena', 'Арена', line('M34 12l44 48M86 12L42 60', 8) + line('M30 52l16 16M90 52L74 68', 6, R) + dot(60, 14, 8, C) + dot(28, 70, 5, K) + dot(92, 70, 5, K), ' с'],
   ]],
   ['Карти', [
     ['durak', 'Дурень', `<rect x="24" y="8" width="42" height="60" rx="7" fill="${C}" transform="rotate(-12 45 38)"/><rect x="54" y="10" width="42" height="60" rx="7" fill="${K}" transform="rotate(10 75 40)"/>` + txt('6', 43, 48, 28, '#d3323c') + txt('Т', 76, 51, 28, C)],
@@ -50,4 +53,4 @@ export const SECTIONS = [
   ]],
 ];
 export const TINTS = ['#b79cff', '#ff8a75', S, L, M, '#ff8fc7'];
-export const GAMES = SECTIONS.flatMap(([, list]) => list).map(([id, title, icon, unit = ''], i) => ({ id, title, icon, unit, tint: TINTS[i % TINTS.length], href: { orbit: 'orbit.html', melodix: '../Melodix/' }[id] ?? `game.html?g=${id}`, best: id === 'orbit' ? 'best' : 'best.' + id }));
+export const GAMES = SECTIONS.flatMap(([, list]) => list).map(([id, title, icon, unit = ''], i) => ({ id, title, icon, unit, tint: TINTS[i % TINTS.length], href: { orbit: 'orbit.html', melodix: '../Melodix/', arena: '../arena-game/' }[id] ?? `game.html?g=${id}`, best: id === 'orbit' ? 'best' : 'best.' + id }));
