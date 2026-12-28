@@ -2,6 +2,7 @@
 
 `public/index.html` — список ігор, `orbit.html` — Орбіта, `game.html?g=<id>` — решта.
 Щоб додати гру: `public/games/<id>.js`, і рядок у `public/catalog.js`.
+Загадки «Емодзі-пісні» в `public/emoji.json`: нові додавай лише в кінець, бо номер стоїть у посиланнях друзям.
 
 Подивитися в браузері: `npm start`, далі http://localhost:3000
 

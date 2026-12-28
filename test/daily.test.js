@@ -31,7 +31,7 @@ test('завдання: виконуються, нагорода один раз
     reset(); at(`2027-02-${String(d).padStart(2, '0')}T12:00:00`);
     const qs = D.quests(); assert.equal(new Set(qs.map((q) => q.id)).size, 3); seen.add(qs.map((q) => q.id).join());
     assert.equal(D.claimQuest(qs[0].id), 0);
-    for (let k = 0; k < 6; k++) for (const g of ['snake', 'song', 'whack', 'stack', 'math', 'flappy', 'catch', 'knife', 'breakout', 'orbit', 'ttt', D.dailyGame()]) D.report({ id: g, gain: 20, stars: 5, record: true, win: g === 'ttt' });
+    for (let k = 0; k < 6; k++) for (const g of ['snake', 'song', 'whack', 'stack', 'math', 'flappy', 'catch', 'knife', 'breakout', 'orbit', 'ttt', 'emoji', D.dailyGame()]) D.report({ id: g, gain: 20, stars: 5, record: true, win: g === 'ttt' });
     const before = S.bank();
     for (const q of D.quests()) { assert.equal(q.n, q.goal, q.id); assert.equal(D.claimQuest(q.id), 15); assert.equal(D.claimQuest(q.id), 0); }
     assert.equal(S.bank(), before + 45);

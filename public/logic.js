@@ -134,7 +134,11 @@ export function shuffle(list, rng = Math.random) {
 // startapp: g_<гра> або d_<base64url>: дуель Melodix (рядок 1: очки суперника, далі «виконавець\tназва»)
 export function startTarget(param, games) {
   if (typeof param !== 'string') return null;
-  if (param.startsWith('g_')) return games.find((g) => g.id === param.slice(2))?.href ?? null;
+  if (param.startsWith('g_')) {
+    // g_emoji_12: загадка №12, яку надіслав друг
+    const [, id, n] = param.match(/^g_([a-z0-9]+)(?:_(\d{1,3}))?$/) ?? [], href = games.find((g) => g.id === id)?.href;
+    return href ? href + (n && id === 'emoji' ? `&n=${n}` : '') : null;
+  }
   if (/^r_[1-4]\d{5}$/.test(param)) return `${param[2] < 3 ? 'duo' : 'table'}.html?room=${param.slice(2)}`;
   if (!param.startsWith('d_')) return null;
   try {

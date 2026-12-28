@@ -4,7 +4,7 @@ export const MELODIX = 'https://sk1ttels.github.io/Melodix/';
 const ORIGIN = 'https://sk1ttels.github.io';
 // id: [назва, менше = краще, мінімум, максимум, одиниця]
 export const RULES = {
-  song: ['Вгадай пісню', 0, 1, 60], orbit: ['Орбіта', 0, 1, 20000], stack: ['Вежа', 0, 1, 2000], snake: ['Змійка', 0, 1, 222],
+  song: ['Вгадай пісню', 0, 1, 60], emoji: ['Емодзі-пісня', 0, 1, 300], orbit: ['Орбіта', 0, 1, 20000], stack: ['Вежа', 0, 1, 2000], snake: ['Змійка', 0, 1, 222],
   flappy: ['Пташка', 0, 1, 5000], runner: ['Стрибунець', 0, 1, 5000], jump: ['Вгору!', 0, 1, 100000], breakout: ['Цеглинки', 0, 1, 20000],
   catch: ['Кошик', 0, 1, 5000], dodge: ['Метеорити', 0, 1, 3600, ' с'], knife: ['Ножі', 0, 1, 5000], whack: ['Хом’яки', 0, 1, 120],
   durak: ['Дурень', 0, 1, 1000], poker: ['Покер', 0, 1, 1000],
@@ -84,7 +84,7 @@ async function bot(update, { rpc, tg }) {
       await say('🎁 Подарунок від друга: +50 ✦. Забереш, коли відкриєш Ігротеку.');
     }
   }
-  if (cmd === '/start' || cmd === '/play') return say(m.from.language_code && !/^(uk|ru|be)/.test(m.from.language_code) ? '🎮 29 mini games, the 3D game Arena and the Melodix music quiz.\n\nCollect sparks ✦, beat records and challenge your friends.' : '🎮 Ігротека: 29 міні-ігор, 3D-гра «Арена» і музичний квіз Melodix.\n\nЗбирай іскри ✦, бий рекорди й кидай виклик друзям.', { reply_markup: { inline_keyboard: [...play, bell(false)] } });
+  if (cmd === '/start' || cmd === '/play') return say(m.from.language_code && !/^(uk|ru|be)/.test(m.from.language_code) ? '🎮 30 mini games, the 3D game Arena and the Melodix music quiz.\n\nCollect sparks ✦, beat records and challenge your friends.' : '🎮 Ігротека: 30 міні-ігор, 3D-гра «Арена» і музичний квіз Melodix.\n\nЗбирай іскри ✦, бий рекорди й кидай виклик друзям.', { reply_markup: { inline_keyboard: [...play, bell(false)] } });
   if (cmd === '/top') {
     const list = (await rpc('tg_champions', { p_lower: Object.keys(RULES).filter((k) => RULES[k][1]) })).filter((r) => RULES[r.game]);
     return say(list.length ? '🏆 Чемпіони\n\n' + list.map((r) => `${RULES[r.game][0]}: ${r.name}, ${r.score}${RULES[r.game][4] ?? ''}`).join('\n') : 'Рекордів ще немає. Стань першим!');

@@ -7,7 +7,7 @@ const dayNo = (day) => Math.round(Date.parse(day + 'T00:00:00Z') / 864e5);
 function rng(seed) { let a = seed | 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const mix = (list, r) => list.map((v) => [r(), v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 
-export const DAILY = ['snake', 'song', 'blocks', 'flappy', 'match3', 'whack', 'stack', 'math', 'jump', '2048', 'catch', 'colors', 'breakout', 'pairs', 'dodge', 'word', 'runner', 'simon', 'knife', 'pong', 'mines'];
+export const DAILY = ['snake', 'song', 'blocks', 'flappy', 'match3', 'whack', 'stack', 'math', 'jump', '2048', 'catch', 'colors', 'breakout', 'pairs', 'dodge', 'word', 'runner', 'simon', 'knife', 'pong', 'mines', 'emoji'];
 export const dailyGame = (day = today()) => DAILY[dayNo(day) % DAILY.length];
 
 // Турнір: один на тиждень (з понеділка, UTC). Такий самий список у серверній функції.
@@ -25,7 +25,7 @@ const COMMON = [
 ];
 const sum = (game, text, goal) => ({ id: game + goal, game, text, goal, add: (e) => (e.id === game ? e.gain : 0) });
 const SPECIAL = [
-  sum('snake', 'З’їж 10 яблук у «Змійці»', 10), sum('song', 'Вгадай 5 пісень', 5), sum('whack', 'Спіймай 20 хом’яків', 20), sum('stack', 'Постав 15 блоків у «Вежі»', 15),
+  sum('snake', 'З’їж 10 яблук у «Змійці»', 10), sum('song', 'Вгадай 5 пісень', 5), sum('emoji', 'Розгадай 8 емодзі-пісень', 8), sum('whack', 'Спіймай 20 хом’яків', 20), sum('stack', 'Постав 15 блоків у «Вежі»', 15),
   sum('math', 'Розв’яжи 15 прикладів у «Рахуй»', 15), sum('flappy', 'Пролети 8 перешкод у «Пташці»', 8), sum('catch', 'Злови 25 фруктів у «Кошику»', 25), sum('knife', 'Кинь 15 ножів', 15),
   sum('breakout', 'Розбий 40 цеглинок', 40), sum('orbit', 'Набери 20 очок в «Орбіті»', 20),
   { id: 'bot1', game: 'ttt', text: 'Переможи бота', goal: 1, add: (e) => +e.win },
@@ -73,7 +73,7 @@ export function claimStreak() {
   return { sparks: s.prize };
 }
 
-export const PLAYABLE = 29; // без Melodix та Арени: вони не звітують про партії
+export const PLAYABLE = 30; // без Melodix та Арени: вони не звітують про партії
 const stat = (k) => store.get('stats', {})[k] ?? 0;
 const best = (k) => store.get('best.' + k, 0);
 export const AWARDS = [

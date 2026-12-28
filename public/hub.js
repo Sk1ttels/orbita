@@ -60,7 +60,7 @@ $('claim').onclick = () => {
 $('invite').onclick = async () => {
   const c = await config, me = tg?.initDataUnsafe?.user?.id;
   if (c.api && me) shareUrl(`https://t.me/${c.bot}?start=i_${me}`, 'Гайда грати! Нам обом дадуть по 50 іскор ✦');
-  else shareText(c, 'Тут 29 міні-ігор просто в Telegram. Гайда грати!');
+  else shareText(c, 'Тут 30 міні-ігор просто в Telegram. Гайда грати!');
 };
 const cup = () => byId.get(weeklyGame());
 $('cup').onclick = () => { $('tops').hidden = false; $('cupinfo').textContent = `${cup().title}. Призи: 300, 200 і 100 ✦ та значок 🏆`; fillTop($('tlist'), 'week'); };

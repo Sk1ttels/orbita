@@ -62,7 +62,8 @@ function run(game) {
   $('score').textContent = '';
   let done = false, revived = false, given = 0, scored = null;
   stop = game.start({
-    root: $('root'), haptic, beep, store,
+    root: $('root'), haptic, beep, store, isMuted,
+    send: (text, key) => shareText(config, text, key),
     swipe: (fn, repeat) => onSwipe($('stage'), fn, repeat),
     score: (text) => { $('score').textContent = text; },
     invite(href) { const b = $('power'); b.textContent = '👥 З друзями'; b.hidden = false; b.onclick = () => { location.href = href; }; },

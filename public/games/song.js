@@ -1,16 +1,7 @@
 import { el, clock, pick } from '../kit.js';
 import { shuffle } from '../logic.js';
+import { lookup } from '../itunes.js';
 const ROUND = 25;
-// iTunes інколи не пускає fetch з браузера, тоді беремо той самий запит через <script>
-const jsonp = (url) => new Promise((ok, no) => {
-  const name = 'song_' + Math.random().toString(36).slice(2), s = document.createElement('script');
-  const end = (fn, v) => { clearTimeout(t); delete window[name]; s.remove(); fn(v); };
-  const t = setTimeout(() => end(no, new Error('timeout')), 8000);
-  window[name] = (d) => end(ok, d);
-  s.onerror = () => end(no, new Error('network'));
-  s.src = `${url}&callback=${name}`;
-  document.head.append(s);
-});
 export default {
   title: 'Вгадай пісню', hint: 'Уривок і 4 варіанти. На все 60 секунд, помилка забирає 3 с.', show: String,
   start({ root, score, finish, beep, haptic, power }) {
@@ -22,9 +13,7 @@ export default {
     say('Увімкни звук і тисни');
     const ready = (async () => {
       all = await (await fetch('songs.json')).json();
-      const set = shuffle(all).slice(0, ROUND), url = `https://itunes.apple.com/lookup?country=us&id=${set.map((s) => s[0]).join()}`;
-      const d = await fetch(url).then((r) => (r.ok ? r.json() : Promise.reject())).catch(() => jsonp(url));
-      const by = new Map(d.results.map((r) => [r.trackId, r]));
+      const set = shuffle(all).slice(0, ROUND), by = new Map((await lookup(set.map((s) => s[0]))).map((r) => [r.trackId, r]));
       queue = set.filter((s) => by.get(s[0])?.previewUrl).map((s) => ({ s, url: by.get(s[0]).previewUrl, art: by.get(s[0]).artworkUrl100?.replace('100x100', '300x300') }));
       if (queue.length < 4) throw new Error('songs');
     })();

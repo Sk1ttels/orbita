@@ -121,7 +121,11 @@ body.game{display:flex;flex-direction:column;padding:calc(var(--top) - 6px) 16px
 #tops{z-index:6;background:var(--ink)}
 #tlist{width:min(360px,100%);overflow-y:auto;min-height:80px}
 #tops .actions button{grid-column:1/-1}
-@media (prefers-reduced-motion:reduce){.disc.spin{animation:none}}
+.emo{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;width:100%;padding:min(26px,3cqh) 8px;border-radius:22px;background:var(--well);font-size:clamp(44px,17cqw,76px);line-height:1.2}
+.emo span{animation:emo .45s cubic-bezier(.3,1.7,.5,1) both}.emo.yes span{animation:emoyes .5s ease both}
+@keyframes emo{from{transform:scale(0) rotate(-30deg)}}@keyframes emoyes{40%{transform:translateY(-14px) scale(1.18)}}
+.song .send{min-height:44px;padding:0 16px;background:none;color:var(--sun);font-size:16px}
+@media (prefers-reduced-motion:reduce){.disc.spin,.emo span,.emo.yes span{animation:none}}
 /* Реклама за зірки */
 #reward,#partner{color:var(--sun)}
 .hub :is(#reward,#partner){display:block;width:100%;margin-top:10px}

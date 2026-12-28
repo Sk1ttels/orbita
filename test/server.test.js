@@ -104,5 +104,7 @@ test('посилання: код Melodix перетворюється на ду�
   assert.deepEqual(read(startTarget(make(t, 300), GAMES)), { t, s: 300 });
   assert.deepEqual(read(startTarget(make(t), GAMES)), { t, s: null });
   assert.equal(startTarget('g_snake', GAMES), 'game.html?g=snake');
-  for (const bad of [undefined, '', 'g_nope', 'd_', 'd_%%%', 'd_AAAA', 'x']) assert.equal(startTarget(bad, GAMES), null);
+  assert.equal(startTarget('g_emoji_12', GAMES), 'game.html?g=emoji&n=12');
+  assert.equal(startTarget('g_2048', GAMES), 'game.html?g=2048');
+  for (const bad of [undefined, '', 'g_nope', 'g_emoji_x', 'g_emoji_1&x', 'd_', 'd_%%%', 'd_AAAA', 'x']) assert.equal(startTarget(bad, GAMES), null);
 });

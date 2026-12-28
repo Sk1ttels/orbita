@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import * as L from '../public/logic2.js';
 import { GAMES } from '../public/catalog.js';
 
-test('каталог: 29 ігор і Melodix, у кожної є файл', () => {
-  assert.equal(GAMES.length, 31);
-  assert.equal(new Set(GAMES.map((g) => g.id)).size, 31);
+test('каталог: 30 ігор і Melodix, у кожної є файл', () => {
+  assert.equal(GAMES.length, 32);
+  assert.equal(new Set(GAMES.map((g) => g.id)).size, 32);
   for (const g of GAMES) if (!['orbit', 'melodix', 'arena'].includes(g.id)) assert.ok(fs.existsSync(new URL(`../public/games/${g.id}.js`, import.meta.url)), g.id);
 });
 test('блоки: повний рядок зникає, випадкова гра закінчується', () => {
